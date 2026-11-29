@@ -20,6 +20,8 @@
   <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-6.0-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
   <img src="https://img.shields.io/badge/MapLibre_GL-6.16-396CB2?style=flat-square" alt="MapLibre GL">
+  <a href="https://opencity.id.vn/"><img src="https://img.shields.io/badge/Website-opencity.id.vn-0284c7?style=flat-square" alt="Website"></a>
+  <a href="https://houhackathon-chp.github.io/opencity-documents/"><img src="https://img.shields.io/badge/Docs-OpenCity_%26_DX--OS-10b981?style=flat-square" alt="Documentation"></a>
 </p>
 
 </div>
@@ -31,6 +33,8 @@
 **OpenCity Web Portal** là giao diện web phục vụ cả **người dân** và **cán bộ điều hành đô thị**, kết nối tới [OpenCity Backend](https://github.com/HouHackathon-CHP/opencity-backend) thông qua API Gateway và xác thực SSO Keycloak của [DX-OS Core](https://github.com/HouHackathon-CHP/dxos-core).
 
 Ứng dụng tổ chức theo mô hình *service-hub* hiện đại với **60 khái niệm dịch vụ thuộc 12 nhóm danh mục**, trong đó **23 dịch vụ đã kết nối API hoạt động end-to-end**. Dự án sử dụng nhận diện riêng và dữ liệu mở / dữ liệu kiểm thử `[DEMO]`, không gắn nhãn hiệu hay kết nối trực tiếp vào hệ thống nội bộ của cơ quan nhà nước.
+
+> **Tài liệu kỹ thuật đầy đủ (Kiến trúc, Cài đặt Local, API & Bảo mật):** [https://houhackathon-chp.github.io/opencity-documents/](https://houhackathon-chp.github.io/opencity-documents/)
 
 ---
 
@@ -164,3 +168,6 @@ Mật khẩu nằm trong tệp `dxos-core/.env` (không sao chép vào cấu hì
 2. Chạy `npm run check:catalog`, `npm run check:licenses` và `npm run build` trước khi gửi Pull Request.
 
 Phát hành theo giấy phép **Apache License 2.0** — xem [LICENSE](LICENSE), [docs/license-audit.md](docs/license-audit.md) và [CHANGELOG.md](CHANGELOG.md).
+
+- **Trang web chính thức:** [https://opencity.id.vn/](https://opencity.id.vn/)
+- **Email hỗ trợ & liên hệ:** `hotro@opencity.id.vn`
