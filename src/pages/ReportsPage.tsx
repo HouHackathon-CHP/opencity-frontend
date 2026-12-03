@@ -35,6 +35,50 @@ import { canDispatch, canManage } from '../lib/permissions';
 import { ApiError, downloadAttachment, reportStates, request, type Report, type TriageSuggestion, type DuplicateReview } from '../lib/api';
 
 const types = ['Hạ tầng', 'Môi trường', 'Giao thông', 'Chiếu sáng', 'Cây xanh', 'Khác'];
+
+async function encodeWav16kMono(blob: Blob): Promise<Blob> {
+  const audioCtx = new AudioContext();
+  try {
+    const decoded = await audioCtx.decodeAudioData(await blob.arrayBuffer());
+    const targetRate = 16000;
+    const frameCount = Math.max(1, Math.ceil(decoded.duration * targetRate));
+    const offline = new OfflineAudioContext(1, frameCount, targetRate);
+    const source = offline.createBufferSource();
+    source.buffer = decoded;
+    source.connect(offline.destination);
+    source.start(0);
+    const rendered = await offline.startRendering();
+    const samples = rendered.getChannelData(0);
+
+    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buffer);
+    const writeAscii = (offset: number, value: string) => {
+      for (let i = 0; i < value.length; i += 1) {
+        view.setUint8(offset + i, value.charCodeAt(i));
+      }
+    };
+    writeAscii(0, 'RIFF');
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeAscii(8, 'WAVE');
+    writeAscii(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, targetRate, true);
+    view.setUint32(28, targetRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeAscii(36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+    for (let i = 0; i < samples.length; i += 1) {
+      const clamped = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(44 + i * 2, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+    }
+    return new Blob([buffer], { type: 'audio/wav' });
+  } finally {
+    await audioCtx.close().catch(() => undefined);
+  }
+}
 const unitNames: Record<string, string> = {
   infrastructure: 'Hạ tầng & chiếu sáng',
   environment: 'Môi trường & cây xanh',
@@ -263,14 +307,15 @@ export function ReportsPage() {
 
       mediaRecorder.onstop = async () => {
         stream.getTracks().forEach((track) => track.stop());
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-        if (audioBlob.size < 500) return;
+        const rawBlob = new Blob(audioChunksRef.current, { type: mediaRecorder.mimeType || 'audio/webm' });
+        if (rawBlob.size < 500) return;
 
         setIsTranscribing(true);
         setError('');
         try {
+          const wavBlob = await encodeWav16kMono(rawBlob);
           const form = new FormData();
-          form.append('audio', audioBlob, 'recording.webm');
+          form.append('audio', wavBlob, 'recording.wav');
           const resp = await request<{
             text: string;
             suggested_title: string;
@@ -291,7 +336,7 @@ export function ReportsPage() {
             if (resp.suggested_category && types.includes(resp.suggested_category)) {
               setCategory(resp.suggested_category);
             }
-            setNotice(`🎙️ AI Voice (Wav2Vec2 VN) đã nhận diện: "${resp.text.slice(0, 60)}..." (Tự động chọn lĩnh vực: ${resp.suggested_category})`);
+            setNotice(`🎙️ PhoWhisper đã nhận dạng: "${resp.text.slice(0, 60)}..." (Gợi ý lĩnh vực: ${resp.suggested_category})`);
           }
         } catch (err) {
           setError(err instanceof Error ? err.message : 'Không thể nhận diện giọng nói.');
@@ -313,7 +358,6 @@ export function ReportsPage() {
       setIsRecording(false);
     }
   };
-
 
   useEffect(() => {
     if (!photo) {
@@ -918,7 +962,7 @@ export function ReportsPage() {
                     className={`media-picker-btn voice-picker ${isRecording ? 'is-recording' : ''}`}
                     onClick={isRecording ? stopVoiceRecording : startVoiceRecording}
                     disabled={isTranscribing}
-                    title="Nói trực tiếp bằng giọng nói, AI tự động chuyển thành chữ và gợi ý lĩnh vực"
+                    title="Ghi âm tiếng Việt để PhoWhisper chuyển thành văn bản và gợi ý lĩnh vực"
                   >
                     {isTranscribing ? (
                       <>
@@ -928,7 +972,7 @@ export function ReportsPage() {
                     ) : isRecording ? (
                       <>
                         <Square size={18} className="rec-dot-icon" />
-                        <span>🔴 Đang ghi âm… (Bấm để dừng & dịch)</span>
+                        <span>🔴 Đang ghi âm… (Bấm để dừng & chuyển chữ)</span>
                       </>
                     ) : (
                       <>
@@ -1056,7 +1100,7 @@ export function ReportsPage() {
                       type="button"
                       className={`ai-chip chip-high ${priorityFilter === 'high' ? 'active' : ''}`}
                       onClick={() => setPriorityFilter('high')}
-                      title="Mức ưu tiên Cao từ PhoBERT"
+                      title="Gợi ý mức cần chú ý cao"
                     >
                       <span className="chip-dot dot-high" />
                       Cao ({priorityCounts.high})
@@ -1194,8 +1238,8 @@ export function ReportsPage() {
                             <Sparkles size={18} />
                             <strong>Gợi ý phân luồng AI</strong>
                             {activeTriage?.model_version && (
-                              <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '12px', background: activeTriage.model_version.includes('phobert') ? '#e0f2fe' : '#f3f4f6', color: activeTriage.model_version.includes('phobert') ? '#0369a1' : '#4b5563', fontWeight: 600 }}>
-                                {activeTriage.model_version.includes('phobert') ? '⚡ PhoBERT Multi-Task' : activeTriage.model_version}
+                              <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '12px', background: '#f3f4f6', color: '#4b5563', fontWeight: 600 }}>
+                                {activeTriage.model_version}
                               </span>
                             )}
                           </div>
@@ -1204,11 +1248,7 @@ export function ReportsPage() {
                             {triageBusy ? 'Đang phân tích…' : activeTriage ? 'Phân tích lại' : 'Phân tích phản ánh'}
                           </button>
                         </div>
-                        <p>
-                          {activeTriage?.model_version?.includes('phobert')
-                            ? 'Mô hình AI PhoBERT Multi-Task (Backbone tiếng Việt 12 nhãn + 3 mức khẩn cấp + Vector ngữ nghĩa L2) tự động phân luồng và phát hiện trùng lặp.'
-                            : 'Mô hình AI nội bộ phân tích văn bản; cán bộ xác nhận hoặc sửa đơn vị và tự đặt hạn xử lý.'}
-                        </p>
+                        <p>Gợi ý dựa trên nội dung phản ánh. Cán bộ xác nhận đơn vị và đặt hạn xử lý.</p>
                         {activeTriage && <>
                           {activeTriage.stale && <p className="triage-warning">Nội dung phản ánh đã thay đổi. Hãy phân tích lại để dùng gợi ý.</p>}
                           {activeTriage.reviewed_unit && <p className="triage-review">Đã phân công cho {unitNames[activeTriage.reviewed_unit] || activeTriage.reviewed_unit} · {activeTriage.matched ? 'theo gợi ý' : 'cán bộ đã điều chỉnh gợi ý'}</p>}
@@ -1223,7 +1263,7 @@ export function ReportsPage() {
                           </div>
                           <p>Mức cần chú ý chỉ là gợi ý từ văn bản; cán bộ kiểm tra thực tế và đặt hạn xử lý.</p>
                           {activeTriage.signals.length === 0 && <p className="triage-warning">Không đủ tín hiệu văn bản để chọn đơn vị; chuyển về tiếp nhận chung để cán bộ kiểm tra.</p>}
-                          {activeTriage.signals.length > 0 && <p>Tín hiệu văn bản: {activeTriage.signals.join(', ')}</p>}
+                          {activeTriage.signals.length > 0 && <p>Văn bản tham chiếu: {activeTriage.signals.join(', ')}</p>}
                           {activeTriage.similar.length > 0 && (
                             <div className="triage-duplicate-review-box">
                               <div className="duplicate-review-box-header">
@@ -1232,7 +1272,7 @@ export function ReportsPage() {
                                   <strong>Kiểm tra & Xác nhận Trùng Lặp AI ({activeTriage.similar.length})</strong>
                                 </div>
                                 <span style={{ fontSize: '11px', color: '#64748b' }}>
-                                  PhoBERT Multi-Task (L2 Cosine + GPS + Thời gian)
+                                  Nội dung, vị trí và thời gian
                                 </span>
                               </div>
                               <p style={{ margin: '2px 0 6px', fontSize: '12px', color: '#64748b' }}>
@@ -1254,7 +1294,7 @@ export function ReportsPage() {
                                         </div>
                                         <div className="candidate-similarity-pill">
                                           <span style={{ fontWeight: 700, color: simPercent >= 75 ? '#dc2626' : '#d97706' }}>
-                                            {simPercent}% trùng khớp
+                                            Điểm tương đồng {simPercent}/100
                                           </span>
                                         </div>
                                       </div>
