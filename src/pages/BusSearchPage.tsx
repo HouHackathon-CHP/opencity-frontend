@@ -33,10 +33,8 @@ import {
   Route,
   Search,
   Ticket,
-  Upload,
   X,
   Crosshair,
-  Database,
   ChevronDown,
   ChevronUp,
   Footprints,
@@ -61,7 +59,6 @@ import {
   type BusRouteDetail,
   type BusRouteSummary,
   type BusStopSummary,
-  type BusSyncResult,
   type RouteRecommendation,
   type RouteStopRef,
 } from '../lib/api';
@@ -287,12 +284,6 @@ export function BusSearchPage() {
   const [selectedRecIndex, setSelectedRecIndex] = useState<number>(0);
   const [expandedTripIndex, setExpandedTripIndex] = useState<number | null>(null);
   const [isSearchingTrip, setIsSearchingTrip] = useState(false);
-
-  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [importJsonText, setImportJsonText] = useState('');
-  const [importReplace, setImportReplace] = useState(false);
-  const [syncStatusMsg, setSyncStatusMsg] = useState<string | null>(null);
-  const [isSyncing, setIsSyncing] = useState(false);
 
   const [isAddRouteModalOpen, setIsAddRouteModalOpen] = useState(false);
   const [isEditRouteModalOpen, setIsEditRouteModalOpen] = useState(false);
@@ -559,54 +550,6 @@ export function BusSearchPage() {
     },
     [stops, userLocation, token]
   );
-
-  const handleSyncOverpass = useCallback(async () => {
-    setIsSyncing(true);
-    setSyncStatusMsg(null);
-    try {
-      const result = await request<BusSyncResult>('/api/opencity/bus/sync', token, {
-        method: 'POST',
-        body: JSON.stringify({}),
-      });
-      setSyncStatusMsg(result.message);
-      await fetchRoutes();
-      await fetchStops();
-      await fetchAudit();
-    } catch (err: any) {
-      setSyncStatusMsg(err.message || 'Lỗi khi đồng bộ dữ liệu.');
-    } finally {
-      setIsSyncing(false);
-    }
-  }, [token, fetchRoutes, fetchStops, fetchAudit]);
-
-  // Import JSON / GeoJSON
-  const handleImportSubmit = useCallback(async () => {
-    if (!importJsonText.trim()) return;
-    setIsSyncing(true);
-    try {
-      const parsed = JSON.parse(importJsonText);
-      const isGeoJson = parsed.type === 'FeatureCollection' || Boolean(parsed.features);
-      const result = await request<BusSyncResult>('/api/opencity/bus/import', token, {
-        method: 'POST',
-        body: JSON.stringify({
-          source_name: 'Custom OSM Upload',
-          data_format: isGeoJson ? 'geojson' : 'custom_json',
-          payload: parsed,
-          replace_existing: importReplace,
-        }),
-      });
-      setToast({ message: result.message, type: 'success' });
-      setIsImportModalOpen(false);
-      setImportJsonText('');
-      await fetchRoutes();
-      await fetchStops();
-      await fetchAudit();
-    } catch (err: any) {
-      setToast({ message: `Lỗi nạp dữ liệu: ${err.message}`, type: 'error' });
-    } finally {
-      setIsSyncing(false);
-    }
-  }, [importJsonText, importReplace, token, fetchRoutes, fetchStops, fetchAudit]);
 
   const resetRouteForm = () => {
     setRouteFormData({
@@ -1816,22 +1759,29 @@ export function BusSearchPage() {
         </div>
 
         <div className="bus-hero-actions">
-          <button
-            type="button"
-            className="btn btn-outline-white"
-            onClick={() => setTab('audit')}
-            title="Tổng quan mạng lưới giao thông"
-          >
-            <Info size={16} /> Tổng quan mạng lưới
-          </button>
           {isOperator && (
-            <button
-              type="button"
-              className="btn btn-primary-contrast"
-              onClick={() => setIsImportModalOpen(true)}
-            >
-              <Upload size={16} /> Nạp dữ liệu
-            </button>
+            <>
+              <button
+                type="button"
+                className="btn btn-primary-contrast"
+                onClick={() => {
+                  resetRouteForm();
+                  setIsAddRouteModalOpen(true);
+                }}
+              >
+                <Plus size={16} /> Thêm tuyến buýt
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline-white"
+                onClick={() => {
+                  resetStopForm();
+                  setIsAddStopModalOpen(true);
+                }}
+              >
+                <MapPin size={16} /> Thêm điểm dừng
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -3227,7 +3177,7 @@ export function BusSearchPage() {
                   </div>
                   <h3>Tổng quan mạng lưới xe buýt Hà Nội</h3>
                   <p>
-                    Dữ liệu số hóa 184 tuyến xe buýt và hơn 5.000 điểm đón trả, phục vụ nhu cầu tra cứu và di chuyển thuận tiện cho người dân Thủ đô.
+                    Số liệu tổng hợp tuyến buýt và điểm đón trả trên địa bàn Thủ đô.
                   </p>
                 </div>
 
@@ -3251,97 +3201,7 @@ export function BusSearchPage() {
                   </div>
                 )}
 
-                {isOperator ? (
-                  <div className="sync-action-box" style={{ background: '#f8fafc', border: '1px solid #cbd5e1' }}>
-                    <div className="sync-box-header">
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                          <ShieldCheck size={18} color="#0284c7" />
-                          <h4 style={{ margin: 0, color: '#0f172a' }}>Bảng điều khiển Quản trị Tuyến</h4>
-                          <span style={{ fontSize: '11px', background: '#e0f2fe', color: '#0369a1', padding: '2px 8px', borderRadius: 6, fontWeight: 700 }}>
-                            Quản trị viên
-                          </span>
-                        </div>
-                        <p style={{ margin: 0 }}>
-                          Quản lý danh mục tuyến buýt, điểm đón/trả và cập nhật số liệu mạng lưới.
-                        </p>
-                      </div>
-                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                        <button
-                          type="button"
-                          className="btn btn-primary"
-                          onClick={() => {
-                            resetRouteForm();
-                            setIsAddRouteModalOpen(true);
-                          }}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                        >
-                          <Plus size={15} /> Thêm tuyến buýt
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-primary"
-                          onClick={() => {
-                            resetStopForm();
-                            setIsAddStopModalOpen(true);
-                          }}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#059669', borderColor: '#059669' }}
-                        >
-                          <MapPin size={15} /> Thêm điểm dừng
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-outline"
-                          onClick={handleSyncOverpass}
-                          disabled={isSyncing}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                        >
-                          {isSyncing ? (
-                            <>
-                              <RefreshCw size={15} className="spin" /> Đang đồng bộ...
-                            </>
-                          ) : (
-                            <>
-                              <RefreshCw size={15} /> Đồng bộ dữ liệu
-                            </>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-outline"
-                          onClick={() => setIsImportModalOpen(true)}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                        >
-                          <Upload size={15} /> Nạp GeoJSON
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-outline"
-                          onClick={() => {
-                            if (!audit) return;
-                            const blob = new Blob([JSON.stringify(audit, null, 2)], { type: 'application/json' });
-                            const url = URL.createObjectURL(blob);
-                            const a = document.createElement('a');
-                            a.href = url;
-                            a.download = `opencity-bus-audit-${new Date().toISOString().slice(0, 10)}.json`;
-                            a.click();
-                            URL.revokeObjectURL(url);
-                          }}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                        >
-                          <Database size={15} /> Xuất báo cáo (JSON)
-                        </button>
-                      </div>
-                    </div>
-
-                    {syncStatusMsg && (
-                      <div className="sync-status-alert">
-                        <Info size={16} />
-                        <span>{syncStatusMsg}</span>
-                      </div>
-                    )}
-                  </div>
-                ) : (
+                {!isOperator && (
                   <div style={{
                     background: '#f8fafc',
                     border: '1px solid #e2e8f0',
@@ -3838,70 +3698,6 @@ export function BusSearchPage() {
         </div>
       )}
 
-      {isImportModalOpen && (
-        <div className="modal-backdrop" onClick={() => setIsImportModalOpen(false)}>
-          <div className="modal-card bus-import-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3>
-                <Upload size={18} /> Nạp dữ liệu mạng lưới (GeoJSON / JSON)
-              </h3>
-              <button
-                type="button"
-                className="btn-close-modal"
-                onClick={() => setIsImportModalOpen(false)}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="modal-body">
-              <p className="modal-desc">
-                Dán nội dung GeoJSON (FeatureCollection) xuất từ <a href="https://overpass-turbo.eu" target="_blank" rel="noopener noreferrer">Overpass Turbo</a> hoặc tệp JSON tùy chỉnh của bạn. Không cần fix cứng trong mã nguồn!
-              </p>
-
-              <div className="form-group">
-                <label>Nội dung JSON hoặc GeoJSON:</label>
-                <textarea
-                  className="form-textarea json-input"
-                  rows={10}
-                  placeholder='{"type": "FeatureCollection", "features": [...]}'
-                  value={importJsonText}
-                  onChange={(e) => setImportJsonText(e.target.value)}
-                />
-              </div>
-
-              <div className="form-group-checkbox">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={importReplace}
-                    onChange={(e) => setImportReplace(e.target.checked)}
-                  />
-                  <span>Thay thế toàn bộ dữ liệu tuyến xe buýt hiện tại (Replace existing)</span>
-                </label>
-              </div>
-            </div>
-
-            <div className="modal-footer">
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => setIsImportModalOpen(false)}
-              >
-                Hủy bỏ
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleImportSubmit}
-                disabled={isSyncing || !importJsonText.trim()}
-              >
-                {isSyncing ? 'Đang nạp dữ liệu...' : 'Xác nhận nạp dữ liệu'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
       {toast && (
         <div className={`custom-toast custom-toast-${toast.type}`}>
           <div className="custom-toast-icon">

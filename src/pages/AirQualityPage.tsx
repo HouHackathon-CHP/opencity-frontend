@@ -285,7 +285,14 @@ export function AirQualityPage() {
       setStations(stData);
       setActiveAlerts(bulletinsData.filter((b) => b.category === 'alert').slice(0, 3));
       if (stData.length > 0 && !selectedStationCode) {
-        setSelectedStationCode(stData[0].code);
+        const firstActive = stData.find(
+          (s) =>
+            s.latest_reading !== null &&
+            s.latest_reading !== undefined &&
+            s.status !== 'maintenance' &&
+            s.status !== 'hidden',
+        );
+        setSelectedStationCode((firstActive ?? stData[0]).code);
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Không tải được dữ liệu quan trắc không khí.');

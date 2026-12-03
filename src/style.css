@@ -18,7 +18,7 @@
    ========================================================================== */
 
 :root {
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Primary Civic Brand (Modern Royal Azure & Obsidian) */
   --color-primary: #2563eb;
@@ -184,6 +184,57 @@ a {
 .page-width {
   width: min(1200px, calc(100% - 48px));
   margin-inline: auto;
+}
+
+.oc-page-loader {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: var(--color-bg-app, #f8fafc);
+  color: var(--color-text-secondary, #475569);
+}
+
+.oc-page-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 36px;
+  border-radius: 20px;
+  background: var(--color-bg-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  text-align: center;
+}
+
+.oc-page-loader-spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 3px solid rgba(37, 99, 235, 0.16);
+  border-top-color: #2563eb;
+  animation: oc-spin 0.75s linear infinite;
+}
+
+.oc-page-loader-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-primary, #0f172a);
+}
+
+.oc-page-loader-sub {
+  font-size: 12.5px;
+  color: var(--color-text-muted, #64748b);
+}
+
+@keyframes oc-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .app-shell {
