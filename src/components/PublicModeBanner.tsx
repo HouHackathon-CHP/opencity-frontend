@@ -27,7 +27,7 @@ export function PublicModeBanner({
   return (
     <div className={wrapperClassName} style={{ paddingBottom: 0 }}>
       <div className="public-mode-banner">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#1e40af', fontSize: '0.9rem' }}>
+        <div className="public-mode-banner__text" style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.9rem' }}>
           <Info size={18} style={{ flexShrink: 0 }} />
           <span>
             Bạn đang truy cập ở chế độ <strong>Công dân công cộng</strong> ({summary}).
@@ -37,7 +37,7 @@ export function PublicModeBanner({
           type="button"
           className="btn btn-outline"
           onClick={() => void login()}
-          style={{ fontSize: '0.82rem', padding: '6px 14px', background: '#fff', flexShrink: 0 }}
+          style={{ fontSize: '0.82rem', padding: '6px 14px', flexShrink: 0 }}
         >
           Đăng nhập
         </button>

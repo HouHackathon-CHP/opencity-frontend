@@ -874,7 +874,7 @@ export function AirQualityPage() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', minWidth: 0 }}>
               <span
                 style={{
                   background: '#dc2626',
@@ -887,9 +887,11 @@ export function AirQualityPage() {
                   alignItems: 'center',
                   gap: '5px',
                   letterSpacing: '0.4px',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
                 }}
               >
-                <Megaphone size={12} /> CẢNH BÁO KHẨN CẤP
+                <Megaphone size={12} style={{ flexShrink: 0 }} /> CẢNH BÁO KHẨN CẤP
               </span>
               <strong style={{ fontSize: '14.5px', color: '#991b1b' }}>
                 {activeAlerts[0].title}

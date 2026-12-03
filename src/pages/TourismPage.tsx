@@ -1414,24 +1414,24 @@ export function TourismPage({ mode: initialMode }: { mode?: 'tourism' | 'heritag
                     )}
                   </div>
 
-                  <h3 style={{ fontSize: 17, fontWeight: 800, color: '#0f172a', margin: '0 0 4px 0' }}>
+                  <h3 style={{ fontSize: 17, fontWeight: 800, color: 'var(--color-text-main, #0f172a)', margin: '0 0 4px 0' }}>
                     {selectedDestination.name}
                   </h3>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#475569', fontSize: 12.5, marginBottom: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-text-secondary, #475569)', fontSize: 12.5, marginBottom: 10 }}>
                     <MapPin size={14} color="#94a3b8" style={{ flexShrink: 0 }} />
                     <span>{selectedDestination.address}</span>
                   </div>
 
                   {selectedDestination.description && (
-                    <div style={{ fontSize: 12.5, lineHeight: 1.5, color: '#334155', background: '#f8fafc', padding: '8px 12px', borderRadius: 8, border: '1px solid #f1f5f9', marginBottom: 12 }}>
+                    <div style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--color-text-secondary, #334155)', background: 'var(--color-bg-muted, #f8fafc)', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--color-border, #f1f5f9)', marginBottom: 12 }}>
                       {selectedDestination.description}
                     </div>
                   )}
 
                   {selectedDestination.connecting_bus_routes && selectedDestination.connecting_bus_routes.length > 0 && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-                      <span style={{ fontSize: 12, fontWeight: 600, color: '#0f172a' }}>Buýt đi qua:</span>
+                      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-main, #0f172a)' }}>Buýt đi qua:</span>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                         {selectedDestination.connecting_bus_routes.map((rt) => (
                           <Link

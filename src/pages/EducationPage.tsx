@@ -1387,16 +1387,16 @@ export function EducationPage() {
                     )}
                   </div>
 
-                  <h3 style={{ fontSize: 17, fontWeight: 800, color: '#0f172a', margin: '0 0 4px 0' }}>
+                  <h3 style={{ fontSize: 17, fontWeight: 800, color: 'var(--color-text-main, #0f172a)', margin: '0 0 4px 0' }}>
                     {selectedFacility.name}
                   </h3>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#475569', fontSize: 12.5, marginBottom: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-text-secondary, #475569)', fontSize: 12.5, marginBottom: 8 }}>
                     <MapPin size={14} color="#94a3b8" style={{ flexShrink: 0 }} />
                     <span>{selectedFacility.address} ({selectedFacility.district})</span>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 12, color: '#475569', marginBottom: 10, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 12, color: 'var(--color-text-secondary, #475569)', marginBottom: 10, flexWrap: 'wrap' }}>
                     <span>🕒 {selectedFacility.opening_hours || '07:30 - 17:30'}</span>
 
                     {selectedFacility.phone && (
