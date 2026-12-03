@@ -52,6 +52,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
+import { PublicModeBanner } from '../components/PublicModeBanner';
 import { canManage } from '../lib/permissions';
 import { Pagination } from '../components/Pagination';
 import {
@@ -1835,26 +1836,13 @@ export function BusSearchPage() {
         </div>
       </div>
 
-      {!user && (
-        <div className="bus-container page-width" style={{ paddingBottom: 0 }}>
-          <div className="public-mode-banner">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#1e40af', fontSize: '0.9rem' }}>
-              <Info size={18} style={{ flexShrink: 0 }} />
-              <span>
-                Bạn đang truy cập ở chế độ <strong>Công dân công cộng</strong> (Tra cứu trực tiếp hơn 5.000 điểm dừng và 184 tuyến buýt).
-              </span>
-            </div>
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() => void login()}
-              style={{ fontSize: '0.82rem', padding: '6px 14px', background: '#fff' }}
-            >
-              Đăng nhập tài khoản điều hành (dxos-bus-search)
-            </button>
-          </div>
-        </div>
-      )}
+      <PublicModeBanner
+        summary={
+          routes.length > 0
+            ? `Tra cứu trực tiếp ${routes.length.toLocaleString('vi-VN')} tuyến buýt và mạng lưới điểm dừng`
+            : 'Tra cứu trực tiếp các tuyến xe buýt và mạng lưới điểm dừng'
+        }
+      />
 
       <div className="bus-container page-width">
         <div className="bus-nav-tabs">
@@ -3271,7 +3259,7 @@ export function BusSearchPage() {
                           <ShieldCheck size={18} color="#0284c7" />
                           <h4 style={{ margin: 0, color: '#0f172a' }}>Bảng điều khiển Quản trị Tuyến</h4>
                           <span style={{ fontSize: '11px', background: '#e0f2fe', color: '#0369a1', padding: '2px 8px', borderRadius: 6, fontWeight: 700 }}>
-                            dxos-bus-search
+                            Quản trị viên
                           </span>
                         </div>
                         <p style={{ margin: 0 }}>
@@ -3375,7 +3363,7 @@ export function BusSearchPage() {
                           Khu vực Quản trị & Điều hành Tuyến
                         </div>
                         <div style={{ fontSize: '0.85rem', color: '#64748b', marginTop: 2 }}>
-                          Đăng nhập tài khoản điều hành để quản lý tuyến buýt, điểm đón trả và cập nhật số liệu.
+                          Đăng nhập bằng tài khoản có thẩm quyền để quản lý tuyến buýt, điểm đón trả và cập nhật số liệu.
                         </div>
                       </div>
                     </div>
@@ -3385,7 +3373,7 @@ export function BusSearchPage() {
                       onClick={() => void login()}
                       style={{ fontSize: '0.85rem', padding: '8px 16px', display: 'inline-flex', alignItems: 'center', gap: 6 }}
                     >
-                      <Lock size={14} /> Đăng nhập tài khoản điều hành
+                      <Lock size={14} /> Đăng nhập
                     </button>
                   </div>
                 )}

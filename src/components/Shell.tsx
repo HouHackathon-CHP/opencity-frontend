@@ -12,70 +12,152 @@
  See the License for the specific language governing permissions and
  limitations under the License. */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  ArrowRight,
   Bell,
   BusFront,
   CalendarDays,
   ChevronDown,
+  ChevronRight,
   ClipboardList,
   Compass,
   ExternalLink,
   Globe,
   GraduationCap,
   Hospital,
-  Layers,
-  LayoutGrid,
   Landmark,
+  LayoutGrid,
   LogIn,
   LogOut,
   Map,
   MapPin,
   Menu,
+  Moon,
   Newspaper,
+  PanelLeftClose,
+  PanelLeftOpen,
   PhoneCall,
+  Search,
   Shield,
   ShieldCheck,
   SquareParking,
+  Sun,
   UserCheck,
   UserPlus,
   Wind,
   X,
 } from 'lucide-react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthProvider';
 import { displayName, rolesOf } from '../lib/auth';
 import { canOpenFeature, managementOf, type Feature } from '../lib/permissions';
 import { Logo } from './Logo';
 import { request, type Notification } from '../lib/api';
 
+type NavEntry = {
+  to: string;
+  label: string;
+  icon: ReactNode;
+  accent?: string;
+  end?: boolean;
+  badge?: number;
+  visible: boolean;
+};
+
+type NavGroup = {
+  id: string;
+  title: string;
+  items: NavEntry[];
+};
+
+const PAGE_META: Array<{ match: string; title: string; subtitle: string }> = [
+  { match: '/admin', title: 'Hệ thống Quản trị', subtitle: 'Cấu hình RBAC, tenant & giám sát DX-OS' },
+  { match: '/reports/dashboard', title: 'SLA Dashboard', subtitle: 'Theo dõi tiến độ & hạn xử lý phản ánh' },
+  { match: '/reports/map', title: 'Bản đồ Phản ánh', subtitle: 'Phân bố điểm nóng sự cố hiện trường' },
+  { match: '/reports', title: 'Phản ánh Hiện trường', subtitle: 'Tiếp nhận, điều phối & xử lý sự cố đô thị' },
+  { match: '/bulletins', title: 'Tin & Cảnh báo', subtitle: 'Thông báo khẩn & bản tin điều hành khu vực' },
+  { match: '/air-quality', title: 'Không khí & VN-AQI', subtitle: 'Quan trắc chất lượng không khí thời gian thực' },
+  { match: '/ward-map', title: 'Bản đồ 126 Xã/Phường', subtitle: 'Ranh giới hành chính số 2D/3D Hà Nội' },
+  { match: '/bus-search', title: 'Tra cứu Xe buýt OSM', subtitle: '184 tuyến, 5.052 điểm dừng & chỉ đường' },
+  { match: '/parking', title: 'Tra cứu Điểm đỗ xe', subtitle: 'Bãi đỗ xe công cộng & sức chứa' },
+  { match: '/tourism', title: 'Bản đồ Du lịch', subtitle: 'Điểm đến văn hóa, công viên & trải nghiệm' },
+  { match: '/heritage', title: 'Bản đồ Di tích', subtitle: 'Di sản lịch sử & kiến trúc đô thị' },
+  { match: '/healthcare', title: 'Cơ sở Y tế & Nhà thuốc', subtitle: 'Bệnh viện, phòng khám & nhà thuốc gần bạn' },
+  { match: '/education', title: 'Trường học & Đại học', subtitle: 'Mạng lưới cơ sở giáo dục trên địa bàn' },
+  { match: '/hotlines', title: 'Đường dây nóng 24/7', subtitle: 'Danh bạ khẩn cấp & hỗ trợ công dân' },
+  { match: '/surveys', title: 'Khảo sát Ý kiến', subtitle: 'Lấy ý kiến cộng đồng về dịch vụ đô thị' },
+  { match: '/appointments', title: 'Đăng ký Tiếp công dân', subtitle: 'Đặt lịch hẹn làm việc trực tuyến' },
+  { match: '/communications', title: 'Thông tin Truyền thông', subtitle: 'Chuyên trang thông tin chính thống' },
+  { match: '/community/groups', title: 'Nhóm Cộng đồng', subtitle: 'Kết nối tổ dân phố & câu lạc bộ xanh' },
+  { match: '/social-feedback', title: 'Góp ý & Phản biện', subtitle: 'Đóng góp sáng kiến xây dựng đô thị' },
+  { match: '/digital-wards', title: 'Xã/Phường Số', subtitle: 'Hồ sơ đơn vị hành chính & đầu mối số' },
+  { match: '/administrative-feedback', title: 'Phản ánh TTHC', subtitle: 'Góp ý thủ tục hành chính công' },
+  { match: '/business-feedback', title: 'Kiến nghị Doanh nghiệp', subtitle: 'Kênh tiếp nhận vướng mắc doanh nghiệp' },
+  { match: '/notifications', title: 'Hộp thư Thông báo', subtitle: 'Cập nhật trạng thái hồ sơ & cảnh báo' },
+];
+
+function stripVietnameseTones(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase();
+}
+
 export function Shell() {
-  const { user, loading, login, register, logout } = useAuth();
+  const { user, loading, authError, clearAuthError, login, register, logout } = useAuth();
   const operator = managementOf(user).length > 0;
   const admin = rolesOf(user).includes('admin');
   const canSee = (feature: Feature) => !loading && canOpenFeature(user, feature);
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unread, setUnread] = useState(0);
-
-  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
-  const moreMenuRef = useRef<HTMLDivElement>(null);
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
-        setMoreMenuOpen(false);
-      }
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('oc_sidebar_collapsed') === '1';
+    } catch {
+      return false;
     }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  });
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      return localStorage.getItem('oc_theme_v2') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+  const [navSearch, setNavSearch] = useState('');
+  const [extrasOpen, setExtrasOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
+  const workspaceMainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    setMoreMenuOpen(false);
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('oc_theme_v2', theme);
+    } catch {
+      /* ignore storage errors */
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('oc_sidebar_collapsed', sidebarCollapsed ? '1' : '0');
+    } catch {
+      /* ignore storage errors */
+    }
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
     setMobileDrawerOpen(false);
-  }, [location.pathname]);
+    setNotifOpen(false);
+    workspaceMainRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (mobileDrawerOpen) {
@@ -88,293 +170,473 @@ export function Shell() {
     };
   }, [mobileDrawerOpen]);
 
-  const moreRoutes = [
-    '/air-quality',
-    '/bus-search',
-    '/parking',
-    '/tourism',
-    '/heritage',
-    '/healthcare',
-    '/education',
-    '/facilities',
-    '/hotlines',
-    '/surveys',
-    '/appointments',
-    '/communications',
-    '/community/groups',
-    '/social-feedback',
-    '/digital-wards',
-  ];
-  const isMoreActive = moreRoutes.some((path) => location.pathname.startsWith(path));
-
-  const hasMoreItems =
-    canSee('air_quality') ||
-    canSee('bus_search') ||
-    canSee('parking') ||
-    canSee('tourism') ||
-    canSee('facilities') ||
-    canSee('hotlines') ||
-    canSee('surveys') ||
-    canSee('appointments') ||
-    canSee('communications') ||
-    canSee('community_groups') ||
-    canSee('social_feedback') ||
-    canSee('digital_ward');
+  useEffect(() => {
+    function handleOutside(e: MouseEvent) {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
 
   useEffect(() => {
-    if (!user?.access_token) { setUnread(0); return; }
+    if (!user?.access_token) {
+      setUnread(0);
+      setNotifications([]);
+      return;
+    }
     let active = true;
     const poll = () => {
       void request<Notification[]>('/api/opencity/notifications', user.access_token)
-        .then((items) => { if (active) setUnread(items.filter((item) => !item.read_at).length); })
-        .catch(() => { /* The page presents API errors if opened. */ });
+        .then((items) => {
+          if (!active) return;
+          setNotifications(items.slice(0, 25));
+          setUnread(items.filter((item) => !item.read_at).length);
+        })
+        .catch(() => {
+          /* The notifications page presents API errors if opened. */
+        });
     };
     poll();
     const timer = window.setInterval(poll, 30000);
-    return () => { active = false; window.clearInterval(timer); };
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
   }, [user?.access_token, location.pathname]);
 
-  return (
-    <div className="app-shell">
-      {/* Live Announcement Bar */}
-      <div className="announcement-bar">
-        <div className="page-width announcement-inner">
-          <div className="announcement-left">
-            <span className="live-dot" aria-hidden="true" />
-            <span className="announcement-tag">DX-OS OpenCore</span>
-            <span className="announcement-text">
-              Nền tảng dịch vụ đô thị mở · Minh bạch trạng thái kết nối và quy trình xử lý
-            </span>
-          </div>
-          <div className="announcement-right">
-            <a
-              href="https://github.com/HouHackathon-CHP/dxos-core"
-              target="_blank"
-              rel="noreferrer"
-              className="announcement-link"
+  const pageMeta = useMemo(() => {
+    if (location.pathname === '/') {
+      return {
+        title: admin ? 'Trung tâm Quản trị' : operator ? 'Bàn làm việc Vận hành' : 'Cổng Dịch vụ Đô thị',
+        subtitle: 'Nền tảng dịch vụ công dân & dữ liệu mở DX-OS',
+      };
+    }
+    return (
+      PAGE_META.find((item) => location.pathname.startsWith(item.match)) ?? {
+        title: 'OpenCity & DX-OS',
+        subtitle: 'Hệ sinh thái Đô thị Thông minh Mở',
+      }
+    );
+  }, [location.pathname, admin, operator]);
+
+  const navGroups: NavGroup[] = useMemo(
+    () => [
+      {
+        id: 'overview',
+        title: 'Tổng quan',
+        items: [
+          {
+            to: '/',
+            label: operator ? 'Bảng điều hành' : 'Trung tâm Đô thị',
+            icon: <LayoutGrid size={18} />,
+            end: true,
+            visible: !admin,
+          },
+          {
+            to: '/admin',
+            label: 'Trung tâm Quản trị & RBAC',
+            icon: <Shield size={18} />,
+            visible: admin,
+          },
+        ],
+      },
+      {
+        id: 'reports',
+        title: 'Báo cáo & Phản ánh',
+        items: [
+          {
+            to: '/reports',
+            label: 'Phản ánh hiện trường',
+            icon: <MapPin size={18} />,
+            accent: '#2563eb',
+            end: true,
+            visible: canSee('reports'),
+          },
+          {
+            to: '/reports/map',
+            label: 'Bản đồ Phản ánh',
+            icon: <Map size={18} />,
+            accent: '#ef4444',
+            visible: canSee('reports'),
+          },
+          {
+            to: '/bulletins',
+            label: 'Tin & Cảnh báo',
+            icon: <Newspaper size={18} />,
+            accent: '#f59e0b',
+            visible: canSee('bulletins'),
+          },
+        ],
+      },
+      {
+        id: 'environment-maps',
+        title: 'Môi trường & Bản đồ',
+        items: [
+          {
+            to: '/air-quality',
+            label: 'Không khí & VN-AQI',
+            icon: <Wind size={18} />,
+            accent: '#10b981',
+            visible: canSee('air_quality'),
+          },
+          {
+            to: '/ward-map',
+            label: 'Bản đồ 126 Xã/Phường',
+            icon: <Globe size={18} />,
+            accent: '#4f46e5',
+            visible: true,
+          },
+        ],
+      },
+      {
+        id: 'transport',
+        title: 'Giao thông Đô thị',
+        items: [
+          {
+            to: '/bus-search',
+            label: 'Tra cứu Xe buýt OSM',
+            icon: <BusFront size={18} />,
+            accent: '#2563eb',
+            visible: canSee('bus_search'),
+          },
+          {
+            to: '/parking',
+            label: 'Điểm đỗ xe',
+            icon: <SquareParking size={18} />,
+            accent: '#0284c7',
+            visible: canSee('parking'),
+          },
+        ],
+      },
+    ],
+    [admin, operator, user, unread, loading],
+  );
+
+  const extraItems: NavEntry[] = useMemo(
+    () => [
+      { to: '/tourism', label: 'Bản đồ Du lịch', icon: <Compass size={17} />, accent: '#059669', visible: canSee('tourism') },
+      { to: '/heritage', label: 'Bản đồ Di tích', icon: <Landmark size={17} />, accent: '#e11d48', visible: canSee('tourism') },
+      { to: '/healthcare', label: 'Cơ sở Y tế & Nhà thuốc', icon: <Hospital size={17} />, accent: '#dc2626', visible: canSee('facilities') },
+      { to: '/education', label: 'Trường học & Đại học', icon: <GraduationCap size={17} />, accent: '#4f46e5', visible: canSee('facilities') },
+      { to: '/hotlines', label: 'Đường dây nóng 24/7', icon: <PhoneCall size={17} />, accent: '#d97706', visible: canSee('hotlines') },
+      { to: '/surveys', label: 'Khảo sát ý kiến', icon: <ClipboardList size={17} />, accent: '#6366f1', visible: canSee('surveys') },
+      { to: '/appointments', label: 'Tiếp công dân', icon: <CalendarDays size={17} />, accent: '#9333ea', visible: canSee('appointments') },
+      { to: '/communications', label: 'Thông tin truyền thông', icon: <Newspaper size={17} />, accent: '#475569', visible: canSee('communications') },
+      { to: '/community/groups', label: 'Nhóm cộng đồng', icon: <Globe size={17} />, accent: '#0284c7', visible: canSee('community_groups') },
+      { to: '/social-feedback', label: 'Góp ý, phản biện', icon: <Globe size={17} />, accent: '#0891b2', visible: canSee('social_feedback') },
+      { to: '/digital-wards', label: 'Xã/phường số', icon: <MapPin size={17} />, accent: '#dc2626', visible: canSee('digital_ward') },
+    ],
+    [loading, user],
+  );
+
+  const filteredExtras = useMemo(() => {
+    const query = stripVietnameseTones(navSearch.trim());
+    return extraItems.filter(
+      (item) => item.visible && (!query || stripVietnameseTones(item.label).includes(query)),
+    );
+  }, [extraItems, navSearch]);
+
+  const showExtras = extrasOpen || navSearch.trim().length > 0;
+
+  const filteredGroups = useMemo(() => {
+    const query = stripVietnameseTones(navSearch.trim());
+    return navGroups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter(
+          (item) => item.visible && (!query || stripVietnameseTones(item.label).includes(query)),
+        ),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [navGroups, navSearch]);
+
+  const renderSidebarContent = (isMobile = false) => {
+    const compact = !isMobile && sidebarCollapsed;
+    return (
+      <>
+        <div className="sidebar-header">
+          {!compact && (
+            <Link
+              to="/"
+              className="sidebar-brand-link"
+              aria-label="OpenCity — Trang chủ"
+              onClick={() => isMobile && setMobileDrawerOpen(false)}
             >
-              <span>Kiến trúc mã nguồn mở</span>
-              <ExternalLink size={12} />
-            </a>
-          </div>
+              <Logo size={34} />
+            </Link>
+          )}
+          {isMobile ? (
+            <button
+              type="button"
+              className="sidebar-toggle-btn"
+              onClick={() => setMobileDrawerOpen(false)}
+              aria-label="Đóng thanh điều hướng"
+            >
+              <X size={20} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="sidebar-toggle-btn"
+              onClick={() => setSidebarCollapsed((prev) => !prev)}
+              aria-label={compact ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+              title={compact ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+            >
+              {compact ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            </button>
+          )}
         </div>
-      </div>
 
-      {/* Main Top Navigation */}
-      <header className="topbar">
-        <div className="topbar-inner">
-          <button
-            type="button"
-            className="mobile-menu-btn"
-            onClick={() => setMobileDrawerOpen(true)}
-            aria-label="Mở danh mục dịch vụ"
-            title="Mở danh mục dịch vụ"
-          >
-            <Menu size={22} />
-          </button>
+        {!compact && (
+          <div className="sidebar-search-box">
+            <Search size={15} className="sidebar-search-icon" />
+            <input
+              type="search"
+              value={navSearch}
+              onChange={(e) => setNavSearch(e.target.value)}
+              placeholder="Tìm nhanh tính năng..."
+              aria-label="Tìm nhanh tính năng trong menu"
+            />
+          </div>
+        )}
 
-          {/* Unified Brand Logo */}
-          <Link className="brand" to="/" aria-label="OpenCity — Trang chủ">
-            <Logo size={38} />
-          </Link>
-
-          {/* Desktop Navigation Links */}
-          <nav className="desktop-nav" aria-label="Điều hướng chính">
-            <NavLink to="/" end className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-              <LayoutGrid size={17} />
-              <span>{admin ? 'Quản trị' : operator ? 'Vận hành' : 'Dịch vụ'}</span>
-            </NavLink>
-            {admin && (
-              <NavLink to="/admin" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <Shield size={17} />
-                <span>Hệ thống</span>
-              </NavLink>
-            )}
-            {canSee('reports') && (
-              <NavLink to="/reports" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <MapPin size={17} />
-                <span>Phản ánh hiện trường</span>
-              </NavLink>
-            )}
-            {canSee('bulletins') && (
-              <NavLink to="/bulletins" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                <Newspaper size={17} />
-                <span>Tin & Cảnh báo</span>
-              </NavLink>
-            )}
-
-            {/* Dropdown for Secondary Civic Services */}
-            {hasMoreItems && (
-              <div className="nav-dropdown-wrapper" ref={moreMenuRef}>
-                <button
-                  type="button"
-                  className={`nav-link nav-dropdown-btn ${isMoreActive ? 'active' : ''}`}
-                  onClick={() => setMoreMenuOpen((prev) => !prev)}
-                  aria-expanded={moreMenuOpen}
-                >
-                  <Layers size={17} />
-                  <span>Dịch vụ khác</span>
-                  <ChevronDown
-                    size={14}
-                    style={{
-                      transition: 'transform 0.2s ease',
-                      transform: moreMenuOpen ? 'rotate(180deg)' : 'none',
-                    }}
-                  />
-                </button>
-                {moreMenuOpen && (
-                  <div className="nav-dropdown-menu">
-                    {canSee('air_quality') && (
-                      <NavLink
-                        to="/air-quality"
-                        className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                      >
-                        <Wind size={16} />
-                        <span>Không khí & AQI</span>
-                      </NavLink>
-                    )}
-                    {canSee('bus_search') && (
-                      <NavLink
-                        to="/bus-search"
-                        className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                      >
-                        <BusFront size={16} />
-                        <span>Tra cứu xe buýt</span>
-                      </NavLink>
-                    )}
-                    {canSee('parking') && (
-                      <NavLink
-                        to="/parking"
-                        className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                      >
-                        <SquareParking size={16} />
-                        <span>Tra cứu điểm đỗ xe</span>
-                      </NavLink>
-                    )}
-                    {canSee('tourism') && (
-                      <>
-                        <NavLink
-                          to="/tourism"
-                          className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                        >
-                          <Compass size={16} />
-                          <span>Bản đồ Du lịch</span>
-                        </NavLink>
-                        <NavLink
-                          to="/heritage"
-                          className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                        >
-                          <Landmark size={16} />
-                          <span>Bản đồ Di tích</span>
-                        </NavLink>
-                      </>
-                    )}
-                    {canSee('facilities') && (
-                      <>
-                        <NavLink
-                          to="/healthcare"
-                          className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                        >
-                          <Hospital size={16} />
-                          <span>Cơ sở Y tế & Nhà thuốc</span>
-                        </NavLink>
-                        <NavLink
-                          to="/education"
-                          className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                        >
-                          <GraduationCap size={16} />
-                          <span>Trường học & Đại học</span>
-                        </NavLink>
-                      </>
-                    )}
-                    {canSee('hotlines') && (
-                      <NavLink
-                        to="/hotlines"
-                        className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                      >
-                        <PhoneCall size={16} />
-                        <span>Đường dây nóng 24/7</span>
-                      </NavLink>
-                    )}
-                    {canSee('surveys') && (
-                      <NavLink
-                        to="/surveys"
-                        className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                      >
-                        <ClipboardList size={16} />
-                        <span>Khảo sát ý kiến</span>
-                      </NavLink>
-                    )}
-                    {canSee('appointments') && (
-                      <NavLink
-                        to="/appointments"
-                        className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                      >
-                        <CalendarDays size={16} />
-                        <span>Tiếp công dân</span>
-                      </NavLink>
-                    )}
-                    {canSee('communications') && (
-                      <NavLink
-                        to="/communications"
-                        className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                      >
-                        <Newspaper size={16} />
-                        <span>Thông tin truyền thông</span>
-                      </NavLink>
-                    )}
-                    {canSee('community_groups') && (
-                      <NavLink
-                        to="/community/groups"
-                        className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                      >
-                        <Globe size={16} />
-                        <span>Nhóm cộng đồng</span>
-                      </NavLink>
-                    )}
-                    {canSee('social_feedback') && (
-                      <NavLink
-                        to="/social-feedback"
-                        className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                      >
-                        <Globe size={16} />
-                        <span>Góp ý, phản biện xã hội</span>
-                      </NavLink>
-                    )}
-                    {canSee('digital_ward') && (
-                      <NavLink
-                        to="/digital-wards"
-                        className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
-                      >
-                        <MapPin size={16} />
-                        <span>Xã/phường số</span>
-                      </NavLink>
-                    )}
+        <nav className="sidebar-nav" aria-label="Điều hướng chính">
+          {filteredGroups.map((group) => (
+            <div key={group.id} className="sidebar-group">
+              {!compact && <div className="sidebar-section-title">{group.title}</div>}
+              <ul className="sidebar-list">
+                {group.items.map((item) => (
+                  <li key={item.to}>
                     <NavLink
-                      to="/ward-map"
-                      className={({ isActive }) => `nav-dropdown-item ${isActive ? 'active' : ''}`}
+                      to={item.to}
+                      end={item.end}
+                      title={compact ? item.label : undefined}
+                      onClick={() => isMobile && setMobileDrawerOpen(false)}
+                      className={({ isActive }) =>
+                        `sidebar-nav-item ${isActive ? 'active' : ''} ${compact ? 'compact' : ''}`
+                      }
                     >
-                      <Map size={16} />
-                      <span>Bản đồ xã/phường</span>
+                      <span className="sidebar-nav-icon" style={item.accent ? { color: item.accent } : undefined}>
+                        {item.icon}
+                      </span>
+                      {!compact && <span className="sidebar-nav-label">{item.label}</span>}
+                      {!compact && item.badge && item.badge > 0 ? (
+                        <span className="sidebar-badge">{item.badge > 99 ? '99+' : item.badge}</span>
+                      ) : null}
                     </NavLink>
-                  </div>
-                )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {filteredExtras.length > 0 && !compact && (
+            <div className="sidebar-group sidebar-extras-group">
+              <button
+                type="button"
+                className="sidebar-extras-toggle"
+                onClick={() => setExtrasOpen((prev) => !prev)}
+                aria-expanded={showExtras}
+              >
+                <span>Tiện ích mở rộng ({filteredExtras.length})</span>
+                <ChevronDown
+                  size={14}
+                  style={{
+                    transform: showExtras ? 'rotate(180deg)' : 'none',
+                    transition: 'transform 0.16s ease',
+                  }}
+                />
+              </button>
+              {showExtras && (
+                <ul className="sidebar-list" style={{ marginTop: 4 }}>
+                  {filteredExtras.map((item) => (
+                    <li key={item.to}>
+                      <NavLink
+                        to={item.to}
+                        onClick={() => isMobile && setMobileDrawerOpen(false)}
+                        className={({ isActive }) => `sidebar-nav-item ${isActive ? 'active' : ''}`}
+                      >
+                        <span className="sidebar-nav-icon" style={item.accent ? { color: item.accent } : undefined}>
+                          {item.icon}
+                        </span>
+                        <span className="sidebar-nav-label">{item.label}</span>
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          {filteredGroups.length === 0 && filteredExtras.length === 0 && !compact && (
+            <div className="sidebar-empty">Không tìm thấy mục phù hợp.</div>
+          )}
+        </nav>
+
+        <div className="sidebar-footer">
+          <div className="sidebar-status-card">
+            <ShieldCheck size={16} className="sidebar-status-icon" />
+            {!compact && (
+              <div className="sidebar-status-text">
+                <strong>DX-OS OpenCore</strong>
+                <span>OIDC PKCE · Apache-2.0</span>
               </div>
             )}
-          </nav>
+          </div>
+        </div>
+      </>
+    );
+  };
 
-          {/* User Account / Login Area */}
-          <div className="account-area">
+  return (
+    <div className={`app-shell app-shell--sidebar ${sidebarCollapsed ? 'is-collapsed' : ''}`}>
+      {/* Desktop Fixed Sidebar */}
+      <aside className={`app-sidebar ${sidebarCollapsed ? 'collapsed' : ''}`} aria-label="Thanh điều hướng bên">
+        {renderSidebarContent(false)}
+      </aside>
+
+      {/* Mobile Slide-over Sidebar */}
+      {mobileDrawerOpen && (
+        <div className="mobile-drawer-backdrop" onClick={() => setMobileDrawerOpen(false)}>
+          <aside className="mobile-drawer-panel app-sidebar-mobile" onClick={(e) => e.stopPropagation()}>
+            {renderSidebarContent(true)}
+          </aside>
+        </div>
+      )}
+
+      {/* Right Workspace Column */}
+      <div className="app-workspace">
+        <header className="workspace-header">
+          <div className="workspace-header-left">
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              onClick={() => setMobileDrawerOpen(true)}
+              aria-label="Mở menu điều hướng"
+              title="Mở menu điều hướng"
+            >
+              <Menu size={22} />
+            </button>
+
+            <div className="workspace-title-block">
+              <div className="workspace-title-row">
+                <h1 className="workspace-page-title">{pageMeta.title}</h1>
+                <span className="workspace-live-pill">
+                  <span className="live-dot" aria-hidden="true" />
+                  <span>Live</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="workspace-header-right">
+            <button
+              type="button"
+              className="workspace-icon-btn"
+              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              title={theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+              aria-label="Chuyển đổi giao diện Sáng/Tối"
+            >
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+
             {user ? (
               <>
-                <NavLink
-                  to="/notifications"
-                  className="notification-nav-link"
-                  aria-label={`Thông báo${unread ? `, ${unread} chưa đọc` : ''}`}
-                >
-                  <Bell size={20} />
-                  {unread > 0 && <span className="notification-count">{unread > 99 ? '99+' : unread}</span>}
-                </NavLink>
+                <div className="workspace-notif-wrap" ref={notifRef}>
+                  <button
+                    type="button"
+                    className="workspace-icon-btn notification-nav-link"
+                    onClick={() => setNotifOpen((prev) => !prev)}
+                    aria-label={`Thông báo${unread ? `, ${unread} chưa đọc` : ''}`}
+                    aria-expanded={notifOpen}
+                  >
+                    <Bell size={18} />
+                    {unread > 0 && <span className="notification-count">{unread > 99 ? '99+' : unread}</span>}
+                  </button>
+
+                  {notifOpen && (
+                    <div className="workspace-notif-dropdown">
+                      <div className="workspace-notif-head">
+                        <span>Thông báo gần đây</span>
+                        <span className="workspace-notif-pill">{unread} chưa đọc</span>
+                      </div>
+                      <div className="workspace-notif-list">
+                        {notifications.length === 0 ? (
+                          <div className="workspace-notif-empty">Không có thông báo mới.</div>
+                        ) : (
+                          notifications.map((item) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              className={`workspace-notif-item ${!item.read_at ? 'unread' : ''}`}
+                              onClick={() => {
+                                if (!item.read_at && user?.access_token) {
+                                  void request<{ id: string; read_at: string }>(
+                                    `/api/opencity/notifications/${encodeURIComponent(item.id)}/read`,
+                                    user.access_token,
+                                    { method: 'POST' },
+                                  ).then((res) => {
+                                    setNotifications((curr) =>
+                                      curr.map((n) => (n.id === item.id ? { ...n, read_at: res.read_at } : n)),
+                                    );
+                                    setUnread((c) => Math.max(0, c - 1));
+                                  }).catch(() => {});
+                                }
+                                setNotifOpen(false);
+                                if (item.report_id) {
+                                  navigate(`/reports?report=${encodeURIComponent(item.report_id)}`);
+                                }
+                              }}
+                            >
+                              <div className="workspace-notif-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                                <span>{item.title}</span>
+                                {item.report_id && (
+                                  <span style={{ fontSize: '11px', fontWeight: 700, color: '#2563eb', background: '#eff6ff', padding: '1px 6px', borderRadius: 5, flexShrink: 0 }}>
+                                    #{item.report_id.slice(0, 8).toUpperCase()}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="workspace-notif-body">
+                                {item.body}
+                                {item.created_at && (
+                                  <span style={{ display: 'block', fontSize: '11px', color: '#94a3b8', marginTop: 2 }}>
+                                    {new Date(item.created_at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}
+                                  </span>
+                                )}
+                              </div>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                      {unread > 0 && user?.access_token && (
+                        <button
+                          type="button"
+                          className="workspace-notif-footer"
+                          onClick={() => {
+                            const unreadItems = notifications.filter((n) => !n.read_at);
+                            void Promise.allSettled(
+                              unreadItems.map((n) =>
+                                request<{ id: string; read_at: string }>(
+                                  `/api/opencity/notifications/${encodeURIComponent(n.id)}/read`,
+                                  user.access_token,
+                                  { method: 'POST' },
+                                ),
+                              ),
+                            ).then(() => {
+                              const nowIso = new Date().toISOString();
+                              setNotifications((curr) => curr.map((n) => (n.read_at ? n : { ...n, read_at: nowIso })));
+                              setUnread(0);
+                            });
+                          }}
+                        >
+                          <span>Đánh dấu đã đọc tất cả ({unread})</span>
+                          <ChevronRight size={15} />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 <div className="user-profile-widget">
                   <div className={`user-role-pill ${operator ? 'role-officer' : 'role-citizen'}`}>
                     {operator ? <Shield size={13} /> : <UserCheck size={13} />}
@@ -401,100 +663,56 @@ export function Shell() {
                 </div>
               </>
             ) : (
-              <>
+              <div className="workspace-auth-actions">
                 <button type="button" className="register-btn" onClick={() => void register()} disabled={loading}>
                   <UserPlus size={16} />
                   <span>Đăng ký</span>
                 </button>
-                <button
-                  type="button"
-                  className="login-btn"
-                  onClick={() => void login()}
-                  disabled={loading}
-                >
+                <button type="button" className="login-btn" onClick={() => void login()} disabled={loading}>
                   <LogIn size={16} />
                   <span>{loading ? 'Đang kết nối…' : 'Đăng nhập'}</span>
-                  <ArrowRight size={15} className="login-arrow-icon" />
                 </button>
-              </>
+              </div>
             )}
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Main Content Area */}
-      <main className="main-content">
-        <Outlet />
-      </main>
+        {authError && (
+          <div className="auth-error-banner" role="alert">
+            <span>{authError}</span>
+            <button
+              type="button"
+              className="auth-error-close"
+              onClick={clearAuthError}
+              aria-label="Đóng thông báo lỗi"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
 
-      {/* Comprehensive Footer */}
-      <footer className="footer">
-        <div className="page-width">
-          <div className="footer-top">
-            <div className="footer-brand-col">
-              <Link className="brand footer-brand" to="/" aria-label="OpenCity — Trang chủ">
-                <Logo size={34} variant="white" />
-              </Link>
-              <p className="footer-desc">
-                Cổng dịch vụ và tương tác đô thị thế hệ mới, vận hành trên nền tảng mở DX-OS.
-                Kết nối công dân, dữ liệu và chính quyền đô thị theo thời gian thực.
-              </p>
-              <div className="footer-badges">
-                <span className="pill-badge"><ShieldCheck size={13} /> OIDC OAuth 2.0 PKCE</span>
-                <span className="pill-badge"><Globe size={13} /> Chuẩn mở Apache-2.0</span>
+        <main ref={workspaceMainRef} className="workspace-main main-content">
+          <div className="workspace-content-inner">
+            <Outlet />
+          </div>
+
+          <footer className="workspace-footer">
+            <div className="workspace-footer-inner">
+              <span>© 2026 OpenCity & DX-OS · Mã nguồn mở Apache-2.0</span>
+              <div className="workspace-footer-links">
+                <a href="https://github.com/HouHackathon-CHP/dxos-core" target="_blank" rel="noreferrer">
+                  DX-OS Core <ExternalLink size={12} />
+                </a>
+                <a href="https://houhackathon-chp.github.io/opencity-documents/" target="_blank" rel="noreferrer">
+                  Tài liệu Kỹ thuật <ExternalLink size={12} />
+                </a>
               </div>
             </div>
+          </footer>
+        </main>
+      </div>
 
-            <div className="footer-links-col">
-              <h4>Kênh tương tác</h4>
-              <ul>
-                {canSee('reports') && <li><Link to="/reports">Phản ánh hiện trường</Link></li>}
-                {canSee('administrative_feedback') && <li><Link to="/administrative-feedback">Phản ánh thủ tục hành chính</Link></li>}
-                {canSee('business_feedback') && <li><Link to="/business-feedback">Doanh nghiệp kiến nghị</Link></li>}
-                {canSee('surveys') && <li><Link to="/surveys">Khảo sát & Lấy ý kiến</Link></li>}
-                {canSee('bulletins') && <li><Link to="/bulletins">Bản tin & Cảnh báo khu vực</Link></li>}
-                {canSee('appointments') && <li><Link to="/appointments">Đăng ký tiếp công dân</Link></li>}
-                {canSee('hotlines') && <li><Link to="/hotlines">Danh bạ đường dây nóng</Link></li>}
-                {canSee('communications') && <li><Link to="/communications">Thông tin truyền thông</Link></li>}
-                {canSee('community_groups') && <li><Link to="/community/groups">Nhóm cộng đồng</Link></li>}
-                {canSee('social_feedback') && <li><Link to="/social-feedback">Góp ý, phản biện xã hội</Link></li>}
-                {canSee('digital_ward') && <li><Link to="/digital-wards">Xã/phường số</Link></li>}
-                {!operator && <li><Link to="/#danh-muc">Danh mục dịch vụ số</Link></li>}
-              </ul>
-            </div>
-
-            <div className="footer-links-col">
-              <h4>Nền tảng & Kỹ thuật</h4>
-              <ul>
-                <li>
-                  <a href="https://github.com/HouHackathon-CHP/dxos-core" target="_blank" rel="noreferrer">
-                    DX-OS OpenCore <ExternalLink size={12} />
-                  </a>
-                </li>
-                <li>
-                  <a href="https://github.com/HouHackathon-CHP" target="_blank" rel="noreferrer">
-                    Tổ chức HouHackathon-CHP <ExternalLink size={12} />
-                  </a>
-                </li>
-                <li>
-                  <a href="https://www.openstreetmap.org" target="_blank" rel="noreferrer">
-                    Bản đồ OpenStreetMap <ExternalLink size={12} />
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="footer-bottom">
-            <p>© 2026 OpenCity Project · Giấy phép Apache-2.0. Sản phẩm phát triển trên nền tảng DX-OS.</p>
-            <div className="footer-meta-tags">
-              <span>Được xây dựng cho cộng đồng đô thị thông minh</span>
-            </div>
-          </div>
-        </div>
-      </footer>
-
-      {/* Modern Floating Mobile Tab Navigation */}
+      {/* Mobile Bottom Quick Bar */}
       <nav className="mobile-nav" aria-label="Điều hướng di động">
         <NavLink to="/" end className={({ isActive }) => (isActive ? 'mobile-nav-item active' : 'mobile-nav-item')}>
           <LayoutGrid size={20} />
@@ -508,227 +726,24 @@ export function Shell() {
         )}
         <button
           type="button"
-          className={`mobile-nav-item ${isMoreActive || mobileDrawerOpen ? 'active' : ''}`}
+          className={`mobile-nav-item ${mobileDrawerOpen ? 'active' : ''}`}
           onClick={() => setMobileDrawerOpen(true)}
           style={{ background: 'none', border: 'none', cursor: 'pointer' }}
         >
-          <Layers size={20} />
-          <span>Dịch vụ khác</span>
+          <Menu size={20} />
+          <span>Danh mục</span>
         </button>
-        {canSee('bulletins') && (
-          <NavLink to="/bulletins" className={({ isActive }) => (isActive ? 'mobile-nav-item active' : 'mobile-nav-item')}>
-            <Newspaper size={20} />
-            <span>Tin tức</span>
+        {canSee('air_quality') && (
+          <NavLink to="/air-quality" className={({ isActive }) => (isActive ? 'mobile-nav-item active' : 'mobile-nav-item')}>
+            <Wind size={20} />
+            <span>Không khí</span>
           </NavLink>
         )}
-        {user ? (
-          <NavLink to="/notifications" className={({ isActive }) => (isActive ? 'mobile-nav-item active' : 'mobile-nav-item')}>
-            <Bell size={20} />
-            <span>Thông báo{unread ? ` (${unread})` : ''}</span>
-          </NavLink>
-        ) : (
-          <NavLink to="/surveys" className={({ isActive }) => (isActive ? 'mobile-nav-item active' : 'mobile-nav-item')}>
-            <ClipboardList size={20} />
-            <span>Khảo sát</span>
-          </NavLink>
-        )}
+        <NavLink to="/ward-map" className={({ isActive }) => (isActive ? 'mobile-nav-item active' : 'mobile-nav-item')}>
+          <Map size={20} />
+          <span>Bản đồ</span>
+        </NavLink>
       </nav>
-
-      {/* Modern Slide-out Mobile Services Sidebar Drawer */}
-      {mobileDrawerOpen && (
-        <div className="mobile-drawer-backdrop" onClick={() => setMobileDrawerOpen(false)}>
-          <div className="mobile-drawer-panel" onClick={(e) => e.stopPropagation()}>
-            <div className="mobile-drawer-header">
-              <Link to="/" className="brand" onClick={() => setMobileDrawerOpen(false)} aria-label="OpenCity">
-                <Logo size={32} />
-              </Link>
-              <button
-                type="button"
-                className="mobile-drawer-close"
-                onClick={() => setMobileDrawerOpen(false)}
-                aria-label="Đóng danh mục"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="mobile-drawer-content">
-              {/* User profile / login widget */}
-              {user ? (
-                <div className="mobile-drawer-user-card">
-                  <div className="user-avatar" title={displayName(user)}>
-                    {displayName(user).slice(0, 1).toUpperCase()}
-                  </div>
-                  <div className="user-meta" style={{ display: 'flex' }}>
-                    <strong className="user-name">{displayName(user)}</strong>
-                    <span className="user-subtext">{operator ? 'Cán bộ xử lý' : 'Tài khoản công dân'}</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="mobile-drawer-auth-actions">
-                  <button type="button" className="mobile-drawer-register-btn" onClick={() => {
-                    setMobileDrawerOpen(false);
-                    void register();
-                  }} disabled={loading}>
-                    <UserPlus size={16} />
-                    <span>Đăng ký tài khoản công dân</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="mobile-drawer-login-btn"
-                    onClick={() => {
-                      setMobileDrawerOpen(false);
-                      void login();
-                    }}
-                    disabled={loading}
-                  >
-                    <LogIn size={16} />
-                    <span>{loading ? 'Đang kết nối…' : 'Đăng nhập hệ thống'}</span>
-                  </button>
-                </div>
-              )}
-
-              {/* Main Channels */}
-              <div className="mobile-drawer-section">
-                <span className="mobile-drawer-section-title">Kênh điều hành</span>
-                <NavLink to="/" end className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                  <LayoutGrid size={18} />
-                  <span>{admin ? 'Quản trị hệ thống' : operator ? 'Vận hành dịch vụ' : 'Cổng dịch vụ đô thị'}</span>
-                </NavLink>
-                {admin && (
-                  <NavLink to="/admin" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                    <Shield size={18} />
-                    <span>Hệ thống quản trị</span>
-                  </NavLink>
-                )}
-                {canSee('reports') && (
-                  <NavLink to="/reports" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                    <MapPin size={18} />
-                    <span>Phản ánh hiện trường</span>
-                  </NavLink>
-                )}
-                {canSee('bulletins') && (
-                  <NavLink to="/bulletins" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                    <Newspaper size={18} />
-                    <span>Tin tức & Cảnh báo</span>
-                  </NavLink>
-                )}
-              </div>
-
-              {/* Secondary Civic Services (All items from Ảnh 2) */}
-              <div className="mobile-drawer-section">
-                <span className="mobile-drawer-section-title">Dịch vụ đô thị mở</span>
-                {canSee('air_quality') && (
-                  <NavLink to="/air-quality" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                    <Wind size={18} style={{ color: '#0d9488' }} />
-                    <span>Không khí & AQI</span>
-                  </NavLink>
-                )}
-                {canSee('bus_search') && (
-                  <NavLink to="/bus-search" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                    <BusFront size={18} style={{ color: '#2563eb' }} />
-                    <span>Tra cứu xe buýt</span>
-                  </NavLink>
-                )}
-                {canSee('parking') && (
-                  <NavLink to="/parking" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                    <SquareParking size={18} style={{ color: '#2563eb' }} />
-                    <span>Tra cứu điểm đỗ xe</span>
-                  </NavLink>
-                )}
-                {canSee('tourism') && (
-                  <>
-                    <NavLink to="/tourism" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                      <Compass size={18} style={{ color: '#059669' }} />
-                      <span>Bản đồ Du lịch</span>
-                    </NavLink>
-                    <NavLink to="/heritage" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                      <Landmark size={18} style={{ color: '#e11d48' }} />
-                      <span>Bản đồ Di tích</span>
-                    </NavLink>
-                  </>
-                )}
-                {canSee('facilities') && (
-                  <>
-                    <NavLink to="/healthcare" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                      <Hospital size={18} style={{ color: '#e11d48' }} />
-                      <span>Cơ sở Y tế & Nhà thuốc</span>
-                    </NavLink>
-                    <NavLink to="/education" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                      <GraduationCap size={18} style={{ color: '#4f46e5' }} />
-                      <span>Trường học & Đại học</span>
-                    </NavLink>
-                  </>
-                )}
-                {canSee('hotlines') && (
-                  <NavLink to="/hotlines" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                    <PhoneCall size={18} style={{ color: '#d97706' }} />
-                    <span>Đường dây nóng 24/7</span>
-                  </NavLink>
-                )}
-                {canSee('surveys') && (
-                  <NavLink to="/surveys" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                    <ClipboardList size={18} style={{ color: '#6366f1' }} />
-                    <span>Khảo sát ý kiến</span>
-                  </NavLink>
-                )}
-                {canSee('appointments') && (
-                  <NavLink to="/appointments" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                    <CalendarDays size={18} style={{ color: '#9333ea' }} />
-                    <span>Tiếp công dân</span>
-                  </NavLink>
-                )}
-                {canSee('communications') && (
-                  <NavLink to="/communications" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                    <Newspaper size={18} style={{ color: '#475569' }} />
-                    <span>Thông tin truyền thông</span>
-                  </NavLink>
-                )}
-                {canSee('community_groups') && (
-                  <NavLink to="/community/groups" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                    <Globe size={18} style={{ color: '#0284c7' }} />
-                    <span>Nhóm cộng đồng</span>
-                  </NavLink>
-                )}
-                {canSee('social_feedback') && (
-                  <NavLink to="/social-feedback" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                    <Globe size={18} style={{ color: '#0891b2' }} />
-                    <span>Góp ý, phản biện xã hội</span>
-                  </NavLink>
-                )}
-                {canSee('digital_ward') && (
-                  <NavLink to="/digital-wards" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                    <MapPin size={18} style={{ color: '#dc2626' }} />
-                    <span>Xã/phường số</span>
-                  </NavLink>
-                )}
-                <NavLink to="/ward-map" className={({ isActive }) => `mobile-drawer-item ${isActive ? 'active' : ''}`}>
-                  <Map size={18} style={{ color: '#4f46e5' }} />
-                  <span>Bản đồ xã/phường</span>
-                </NavLink>
-              </div>
-
-              {/* Logout button if user logged in */}
-              {user && (
-                <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid #e2e8f0' }}>
-                  <button
-                    type="button"
-                    className="mobile-drawer-item"
-                    style={{ color: '#ef4444', width: '100%', border: 'none', background: 'none' }}
-                    onClick={() => {
-                      setMobileDrawerOpen(false);
-                      void logout();
-                    }}
-                  >
-                    <LogOut size={18} />
-                    <span>Đăng xuất tài khoản</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

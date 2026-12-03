@@ -42,6 +42,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
+import { PublicModeBanner } from '../components/PublicModeBanner';
 import { apiBase } from '../lib/auth';
 import { canManage } from '../lib/permissions';
 import { Pagination } from '../components/Pagination';
@@ -518,6 +519,19 @@ export function ParkingPage() {
 
   const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
   const [districts, setDistricts] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (activeCategory === 'all' && !query.trim() && selectedDistrict === 'all' && parkings.length > 0) {
+      setCategoryCounts((prev) => {
+        if (Object.keys(prev).length > 1) return prev;
+        const counts: Record<string, number> = { all: parkings.length };
+        parkings.forEach((p) => {
+          counts[p.category] = (counts[p.category] || 0) + 1;
+        });
+        return counts;
+      });
+    }
+  }, [parkings, activeCategory, query, selectedDistrict]);
 
   useEffect(() => {
     getParkingCategories(token)
@@ -1027,6 +1041,8 @@ export function ParkingPage() {
           </button>
         </div>
       )}
+
+      <PublicModeBanner summary="Tra cứu bãi đỗ xe công cộng, sức chứa và chỉ đường trên toàn Hà Nội" />
 
       {/* Main Container */}
       <div className="bus-container page-width">

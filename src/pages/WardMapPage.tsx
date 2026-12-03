@@ -37,6 +37,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
+import { PublicModeBanner } from '../components/PublicModeBanner';
 import { apiBase, rolesOf } from '../lib/auth';
 import { Pagination } from '../components/Pagination';
 import {
@@ -752,15 +753,33 @@ export function WardMapPage() {
         </div>
       )}
 
+      <PublicModeBanner
+        summary={
+          typeCounts.all > 0
+            ? `Tra cứu ranh giới 2D/3D và thông tin ${typeCounts.all.toLocaleString('vi-VN')} Xã/Phường Hà Nội`
+            : 'Tra cứu ranh giới 2D/3D và thông tin các Xã/Phường Hà Nội'
+        }
+      />
+
       {/* Main Container */}
       <div className="bus-container page-width">
         {/* Quick Type Filter Tabs */}
-        <div className="bus-nav-tabs" style={{ marginBottom: 16 }}>
+        <div
+          className="bus-nav-tabs"
+          style={{
+            marginBottom: 16,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            overflowX: 'auto',
+            paddingBottom: '4px',
+          }}
+        >
           {[
-            { key: 'all', label: 'Tất cả đơn vị', count: typeCounts.all },
-            { key: 'Phường', label: 'Phường (Đô thị)', count: typeCounts['Phường'] },
-            { key: 'Xã', label: 'Xã (Ngoại thành)', count: typeCounts['Xã'] },
-            { key: 'Thị trấn', label: 'Thị trấn', count: typeCounts['Thị trấn'] },
+            { key: 'all', label: 'Tất cả đơn vị', count: typeCounts.all, color: '#4f46e5', bg: '#eef2ff' },
+            { key: 'Phường', label: 'Phường (Đô thị)', count: typeCounts['Phường'], color: '#2563eb', bg: '#eff6ff' },
+            { key: 'Xã', label: 'Xã (Ngoại thành)', count: typeCounts['Xã'], color: '#059669', bg: '#ecfdf5' },
+            { key: 'Thị trấn', label: 'Thị trấn', count: typeCounts['Thị trấn'], color: '#7c3aed', bg: '#f5f3ff' },
           ].map((t) => {
             const isActive = selectedType === t.key;
             return (
@@ -773,18 +792,31 @@ export function WardMapPage() {
                   setCurrentPage(1);
                 }}
                 style={{
-                  borderColor: isActive ? '#4f46e5' : 'var(--color-border)',
-                  color: isActive ? '#4338ca' : 'var(--color-text-secondary)',
-                  background: isActive ? '#eef2ff' : 'var(--color-bg-surface)',
+                  padding: '7px 11px',
+                  fontSize: '13px',
+                  gap: '5px',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                  ...(isActive
+                    ? {
+                        color: t.color,
+                        borderBottomColor: t.color,
+                        fontWeight: 750,
+                      }
+                    : {}),
                 }}
               >
                 <span>{t.label}</span>
                 <span
                   className="bus-tab-badge"
-                  style={{
-                    background: isActive ? '#4338ca' : 'var(--color-bg-subtle)',
-                    color: isActive ? '#ffffff' : 'var(--color-text-muted)',
-                  }}
+                  style={
+                    isActive
+                      ? {
+                          background: t.bg,
+                          color: t.color,
+                        }
+                      : undefined
+                  }
                 >
                   {t.count}
                 </span>
@@ -1161,7 +1193,7 @@ export function WardMapPage() {
           <div className="bus-right-map-panel">
             <div className="map-view-header">
               <div className="map-title-badge" style={{ background: '#eef2ff', color: '#4338ca', border: '1px solid #c7d2fe' }}>
-                <MapIcon size={14} /> Bản đồ ranh giới xã/phường 3D
+                <MapIcon size={14} style={{ flexShrink: 0 }} /> Bản đồ ranh giới 3D
               </div>
 
               {selectedWardDetail ? (

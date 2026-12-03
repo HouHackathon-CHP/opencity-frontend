@@ -40,6 +40,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
+import { PublicModeBanner } from '../components/PublicModeBanner';
 import { canManage } from '../lib/permissions';
 import { Pagination } from '../components/Pagination';
 import {
@@ -483,6 +484,19 @@ export function HealthcarePage() {
   const [districts, setDistricts] = useState<string[]>([]);
 
   useEffect(() => {
+    if (activeCategory === 'all' && !query.trim() && selectedDistrict === 'all' && !emergencyOnly && facilities.length > 0) {
+      setCategoryCounts((prev) => {
+        if (Object.keys(prev).length > 1) return prev;
+        const counts: Record<string, number> = { all: facilities.length };
+        facilities.forEach((f) => {
+          counts[f.category] = (counts[f.category] || 0) + 1;
+        });
+        return counts;
+      });
+    }
+  }, [facilities, activeCategory, query, selectedDistrict, emergencyOnly]);
+
+  useEffect(() => {
     getFacilityCategories(token)
       .then((cats) => {
         if (!Array.isArray(cats)) return;
@@ -879,6 +893,8 @@ export function HealthcarePage() {
           </button>
         </div>
       )}
+
+      <PublicModeBanner summary="Tra cứu mạng lưới bệnh viện, trạm y tế và phòng khám tại Hà Nội" />
 
       {/* Main Container */}
       <div className="bus-container page-width">

@@ -38,6 +38,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
+import { PublicModeBanner } from '../components/PublicModeBanner';
 import { canManage } from '../lib/permissions';
 import { Pagination } from '../components/Pagination';
 import {
@@ -946,6 +947,14 @@ export function TourismPage({ mode: initialMode }: { mode?: 'tourism' | 'heritag
           </button>
         </div>
       )}
+
+      <PublicModeBanner
+        summary={
+          (categoryCounts.all ?? destinations.length) > 0
+            ? `Tra cứu ${(categoryCounts.all ?? destinations.length).toLocaleString('vi-VN')} điểm Du lịch, Di tích & Danh thắng tại Hà Nội`
+            : 'Tra cứu các điểm Du lịch, Di tích & Danh thắng tại Hà Nội'
+        }
+      />
 
       {/* Main Container */}
       <div className="bus-container page-width">
