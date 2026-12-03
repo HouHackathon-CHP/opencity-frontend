@@ -47,6 +47,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
+import { PublicModeBanner } from '../components/PublicModeBanner';
 import { canManage } from '../lib/permissions';
 import {
   request,
@@ -69,6 +70,19 @@ function generateCirclePolygon(lng: number, lat: number, radiusKm = 1.8): [numbe
     points.push([x, y]);
   }
   return points;
+}
+
+function shortStationName(name: string, maxLen = 24): string {
+  const cleaned = name
+    .replace(/^Trạm\s+/i, '')
+    .replace(/^Hà Nội:\s*/i, '')
+    .replace(/^Hà Nội\//i, '')
+    .replace(/,\s*Vietnam$/i, '')
+    .replace(/\s*\(KK\)$/i, '')
+    .replace(/\s*\([^)]*\)\s*$/, '')
+    .trim();
+  if (cleaned.length <= maxLen) return cleaned;
+  return `${cleaned.slice(0, maxLen - 1).trim()}…`;
 }
 
 function setup3DBuildings(map: MapLibreMap, isDark: boolean = false) {
@@ -114,24 +128,24 @@ function setup3DBuildings(map: MapLibreMap, isDark: boolean = false) {
         source: 'openmaptiles',
         'source-layer': 'building',
         type: 'fill-extrusion',
-        minzoom: 12,
+        minzoom: 10.5,
         paint: {
           'fill-extrusion-color': colorExpr as any,
           'fill-extrusion-height': [
             'interpolate',
             ['linear'],
             ['zoom'],
-            12, 0,
-            13.5, ['coalesce', ['get', 'render_height'], 14],
+            11, 0,
+            13, ['coalesce', ['get', 'render_height'], ['get', 'height'], 18],
           ] as any,
           'fill-extrusion-base': [
             'interpolate',
             ['linear'],
             ['zoom'],
-            12, 0,
-            13.5, ['coalesce', ['get', 'render_min_height'], 0],
+            11, 0,
+            13, ['coalesce', ['get', 'render_min_height'], 0],
           ] as any,
-          'fill-extrusion-opacity': isDark ? 0.92 : 0.88,
+          'fill-extrusion-opacity': isDark ? 0.92 : 0.9,
         },
       },
       firstLabelId
@@ -217,6 +231,7 @@ export function AirQualityPage() {
 
   // Modern
   const [areaFilter, setAreaFilter] = useState<string>('all');
+  const [showInactive, setShowInactive] = useState(false);
   const [is3D, setIs3D] = useState(true);
   const [showQcvnDetails, setShowQcvnDetails] = useState(false);
 
@@ -270,7 +285,14 @@ export function AirQualityPage() {
       setStations(stData);
       setActiveAlerts(bulletinsData.filter((b) => b.category === 'alert').slice(0, 3));
       if (stData.length > 0 && !selectedStationCode) {
-        setSelectedStationCode(stData[0].code);
+        const firstActive = stData.find(
+          (s) =>
+            s.latest_reading !== null &&
+            s.latest_reading !== undefined &&
+            s.status !== 'maintenance' &&
+            s.status !== 'hidden',
+        );
+        setSelectedStationCode((firstActive ?? stData[0]).code);
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Không tải được dữ liệu quan trắc không khí.');
@@ -572,8 +594,9 @@ export function AirQualityPage() {
     const next = !is3D;
     setIs3D(next);
     mapRef.current.easeTo({
-      pitch: next ? 52 : 0,
+      pitch: next ? 58 : 0,
       bearing: next ? -12 : 0,
+      zoom: next ? Math.max(mapRef.current.getZoom(), 14.2) : mapRef.current.getZoom(),
       duration: 600,
     });
   }
@@ -582,10 +605,18 @@ export function AirQualityPage() {
     fitStationBounds(filteredStations);
   }
 
+  const inactiveCount = useMemo(
+    () => stations.filter((s) => !s.latest_reading || s.status === 'maintenance' || s.status === 'hidden').length,
+    [stations]
+  );
+
   const filteredStations = useMemo(() => {
-    if (areaFilter === 'all') return stations;
-    return stations.filter((s) => s.area_type === areaFilter);
-  }, [stations, areaFilter]);
+    return stations.filter((s) => {
+      const areaOk = areaFilter === 'all' || s.area_type === areaFilter;
+      const isActive = Boolean(s.latest_reading) && s.status !== 'maintenance' && s.status !== 'hidden';
+      return areaOk && (showInactive || isActive);
+    });
+  }, [stations, areaFilter, showInactive]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -750,7 +781,7 @@ export function AirQualityPage() {
       const color = isMaint ? '#64748b' : isHidden ? '#94a3b8' : (st.classification?.color || '#10b981');
       const aqiText = isMaint ? 'Bảo trì' : isHidden ? 'Tạm ẩn' : reading ? `AQI ${aqi}` : 'Chưa có AQI';
       const isSelected = selectedStationCode === st.code;
-      const zoneDisplayName = st.name.replace(/^Trạm\s+/i, 'Vùng ');
+      const zoneDisplayName = shortStationName(st.name, 18);
 
       const el = document.createElement('div');
       el.className = `aqi-station-marker ${isSelected ? 'is-active' : ''} ${isHidden ? 'is-hidden' : ''}`;
@@ -759,7 +790,7 @@ export function AirQualityPage() {
       bubble.style.backgroundColor = color;
       bubble.style.opacity = isHidden ? '0.78' : '1';
       for (const [className, value] of [
-        ['aqi-zone-name', zoneDisplayName], ['aqi-zone-sep', '·'], ['aqi-zone-aqi', aqiText],
+        ['aqi-zone-aqi', aqiText], ['aqi-zone-sep', '·'], ['aqi-zone-name', zoneDisplayName],
       ]) {
         const span = document.createElement('span');
         span.className = className;
@@ -817,6 +848,10 @@ export function AirQualityPage() {
 
   return (
     <div className="air-quality-page page-width aqi-container-modern">
+      <PublicModeBanner
+        summary="Theo dõi chỉ số chất lượng không khí VN-AQI và khuyến nghị sức khỏe theo thời gian thực"
+        wrapperClassName="aqi-public-banner-wrap"
+      />
       <div className="page-breadcrumb">
         <Link to="/" className="breadcrumb-link">
           Danh mục dịch vụ
@@ -839,7 +874,7 @@ export function AirQualityPage() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', minWidth: 0 }}>
               <span
                 style={{
                   background: '#dc2626',
@@ -852,9 +887,11 @@ export function AirQualityPage() {
                   alignItems: 'center',
                   gap: '5px',
                   letterSpacing: '0.4px',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
                 }}
               >
-                <Megaphone size={12} /> CẢNH BÁO KHẨN CẤP
+                <Megaphone size={12} style={{ flexShrink: 0 }} /> CẢNH BÁO KHẨN CẤP
               </span>
               <strong style={{ fontSize: '14.5px', color: '#991b1b' }}>
                 {activeAlerts[0].title}
@@ -1037,8 +1074,14 @@ export function AirQualityPage() {
               <CheckCircle2 size={13} style={{ color: '#10b981' }} />
             </div>
             <div className="aqi-ribbon-value-row">
-              <span className="aqi-ribbon-num" style={{ color: '#10b981', fontSize: '17px' }}>
-                {summary.best_station?.name?.replace(/^Trạm\s+/i, '') || '---'}
+              <span
+                className="aqi-ribbon-num"
+                style={{ color: '#10b981', fontSize: '16px' }}
+                title={summary.best_station?.name || undefined}
+              >
+                {summary.best_station?.name
+                  ? shortStationName(summary.best_station.name.replace(/^Trạm\s+/i, ''), 26)
+                  : '---'}
               </span>
               <span
                 className="aqi-ribbon-tag"
@@ -1058,8 +1101,14 @@ export function AirQualityPage() {
               <AlertTriangle size={13} style={{ color: '#f59e0b' }} />
             </div>
             <div className="aqi-ribbon-value-row">
-              <span className="aqi-ribbon-num" style={{ color: '#d97706', fontSize: '17px' }}>
-                {summary.worst_station?.name?.replace(/^Trạm\s+/i, '') || '---'}
+              <span
+                className="aqi-ribbon-num"
+                style={{ color: '#d97706', fontSize: '16px' }}
+                title={summary.worst_station?.name || undefined}
+              >
+                {summary.worst_station?.name
+                  ? shortStationName(summary.worst_station.name.replace(/^Trạm\s+/i, ''), 26)
+                  : '---'}
               </span>
               <span
                 className="aqi-ribbon-tag"
@@ -1079,7 +1128,7 @@ export function AirQualityPage() {
         <section className="aqi-modern-map-pane">
           <div className="aqi-map-floating-filters">
             {[
-              { id: 'all', label: `Tất cả (${stations.length})` },
+              { id: 'all', label: `Hoạt động (${stations.length - inactiveCount})` },
               { id: 'Đô thị', label: 'Đô thị' },
               { id: 'Giao thông', label: 'Giao thông' },
               { id: 'Dân cư', label: 'Dân cư' },
@@ -1094,6 +1143,16 @@ export function AirQualityPage() {
                 {f.label}
               </button>
             ))}
+            {inactiveCount > 0 && (
+              <button
+                type="button"
+                className={`aqi-filter-chip ${showInactive ? 'is-active' : ''}`}
+                onClick={() => setShowInactive((v) => !v)}
+                title="Bật/tắt các trạm chưa có dữ liệu AQI hoặc đang bảo trì"
+              >
+                {showInactive ? `Ẩn trạm chưa có dữ liệu (${inactiveCount})` : `Hiện trạm chưa có dữ liệu (${inactiveCount})`}
+              </button>
+            )}
           </div>
 
           <div className="aqi-map-floating-cam">
@@ -1174,7 +1233,7 @@ export function AirQualityPage() {
                       backgroundColor: isSelected ? '#ffffff' : dotColor,
                     }}
                   />
-                  <span>{st.name.replace(/^Trạm\s+/i, '')}</span>
+                  <span>{shortStationName(st.name, 22)}</span>
                   <strong style={{ fontSize: '11px', opacity: isSelected ? 1 : 0.75 }}>
                     {isMaint ? 'Bảo trì' : (st.latest_reading?.aqi ?? '--')}
                   </strong>

@@ -37,6 +37,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
+import { PublicModeBanner } from '../components/PublicModeBanner';
 import { canManage } from '../lib/permissions';
 import { Pagination } from '../components/Pagination';
 import {
@@ -483,6 +484,19 @@ export function EducationPage() {
   const [districts, setDistricts] = useState<string[]>([]);
 
   useEffect(() => {
+    if (activeCategory === 'all' && !query.trim() && selectedDistrict === 'all' && facilities.length > 0) {
+      setCategoryCounts((prev) => {
+        if (Object.keys(prev).length > 1) return prev;
+        const counts: Record<string, number> = { all: facilities.length };
+        facilities.forEach((f) => {
+          counts[f.category] = (counts[f.category] || 0) + 1;
+        });
+        return counts;
+      });
+    }
+  }, [facilities, activeCategory, query, selectedDistrict]);
+
+  useEffect(() => {
     getFacilityCategories(token)
       .then((cats) => {
         if (!Array.isArray(cats)) return;
@@ -885,6 +899,14 @@ export function EducationPage() {
           </button>
         </div>
       )}
+
+      <PublicModeBanner
+        summary={
+          (categoryCounts.all ?? facilities.length) > 0
+            ? `Tra cứu ${(categoryCounts.all ?? facilities.length).toLocaleString('vi-VN')} trường học, Đại học & cơ sở giáo dục tại Hà Nội`
+            : 'Tra cứu mạng lưới trường học, Đại học & cơ sở giáo dục tại Hà Nội'
+        }
+      />
 
       {/* Main Container */}
       <div className="bus-container page-width">
@@ -1365,16 +1387,16 @@ export function EducationPage() {
                     )}
                   </div>
 
-                  <h3 style={{ fontSize: 17, fontWeight: 800, color: '#0f172a', margin: '0 0 4px 0' }}>
+                  <h3 style={{ fontSize: 17, fontWeight: 800, color: 'var(--color-text-main, #0f172a)', margin: '0 0 4px 0' }}>
                     {selectedFacility.name}
                   </h3>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#475569', fontSize: 12.5, marginBottom: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-text-secondary, #475569)', fontSize: 12.5, marginBottom: 8 }}>
                     <MapPin size={14} color="#94a3b8" style={{ flexShrink: 0 }} />
                     <span>{selectedFacility.address} ({selectedFacility.district})</span>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 12, color: '#475569', marginBottom: 10, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 12, color: 'var(--color-text-secondary, #475569)', marginBottom: 10, flexWrap: 'wrap' }}>
                     <span>🕒 {selectedFacility.opening_hours || '07:30 - 17:30'}</span>
 
                     {selectedFacility.phone && (

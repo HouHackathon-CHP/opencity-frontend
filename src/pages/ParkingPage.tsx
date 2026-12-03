@@ -42,6 +42,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
+import { PublicModeBanner } from '../components/PublicModeBanner';
 import { apiBase } from '../lib/auth';
 import { canManage } from '../lib/permissions';
 import { Pagination } from '../components/Pagination';
@@ -518,6 +519,19 @@ export function ParkingPage() {
 
   const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
   const [districts, setDistricts] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (activeCategory === 'all' && !query.trim() && selectedDistrict === 'all' && parkings.length > 0) {
+      setCategoryCounts((prev) => {
+        if (Object.keys(prev).length > 1) return prev;
+        const counts: Record<string, number> = { all: parkings.length };
+        parkings.forEach((p) => {
+          counts[p.category] = (counts[p.category] || 0) + 1;
+        });
+        return counts;
+      });
+    }
+  }, [parkings, activeCategory, query, selectedDistrict]);
 
   useEffect(() => {
     getParkingCategories(token)
@@ -1027,6 +1041,8 @@ export function ParkingPage() {
           </button>
         </div>
       )}
+
+      <PublicModeBanner summary="Tra cứu bãi đỗ xe công cộng, sức chứa và chỉ đường trên toàn Hà Nội" />
 
       {/* Main Container */}
       <div className="bus-container page-width">
@@ -1640,21 +1656,21 @@ export function ParkingPage() {
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8, marginTop: 12, fontSize: 12 }}>
-                    <div style={{ background: '#f8fafc', padding: '6px 10px', borderRadius: 8 }}>
-                      <span style={{ color: '#64748b' }}>Hình thức: </span>
-                      <strong style={{ color: '#0f172a' }}>{PARKING_TYPE_LABELS[selectedParking.parking_type] || selectedParking.parking_type}</strong>
+                    <div style={{ background: 'var(--color-bg-muted, #f8fafc)', padding: '6px 10px', borderRadius: 8 }}>
+                      <span style={{ color: 'var(--color-text-muted, #64748b)' }}>Hình thức: </span>
+                      <strong style={{ color: 'var(--color-text-main, #0f172a)' }}>{PARKING_TYPE_LABELS[selectedParking.parking_type] || selectedParking.parking_type}</strong>
                     </div>
-                    <div style={{ background: '#f8fafc', padding: '6px 10px', borderRadius: 8 }}>
-                      <span style={{ color: '#64748b' }}>Biểu phí: </span>
-                      <strong style={{ color: '#2563eb' }}>{selectedParking.fee}</strong>
+                    <div style={{ background: 'var(--color-bg-muted, #f8fafc)', padding: '6px 10px', borderRadius: 8 }}>
+                      <span style={{ color: 'var(--color-text-muted, #64748b)' }}>Biểu phí: </span>
+                      <strong style={{ color: '#3b82f6' }}>{selectedParking.fee}</strong>
                     </div>
-                    <div style={{ background: '#f8fafc', padding: '6px 10px', borderRadius: 8 }}>
-                      <span style={{ color: '#64748b' }}>Sức chứa: </span>
-                      <strong style={{ color: '#0f172a' }}>{selectedParking.capacity ? `~${selectedParking.capacity} vị trí` : 'Theo quy chuẩn'}</strong>
+                    <div style={{ background: 'var(--color-bg-muted, #f8fafc)', padding: '6px 10px', borderRadius: 8 }}>
+                      <span style={{ color: 'var(--color-text-muted, #64748b)' }}>Sức chứa: </span>
+                      <strong style={{ color: 'var(--color-text-main, #0f172a)' }}>{selectedParking.capacity ? `~${selectedParking.capacity} vị trí` : 'Theo quy chuẩn'}</strong>
                     </div>
-                    <div style={{ background: '#f8fafc', padding: '6px 10px', borderRadius: 8 }}>
-                      <span style={{ color: '#64748b' }}>Giờ mở cửa: </span>
-                      <strong style={{ color: '#0f172a' }}>{selectedParking.opening_hours}</strong>
+                    <div style={{ background: 'var(--color-bg-muted, #f8fafc)', padding: '6px 10px', borderRadius: 8 }}>
+                      <span style={{ color: 'var(--color-text-muted, #64748b)' }}>Giờ mở cửa: </span>
+                      <strong style={{ color: 'var(--color-text-main, #0f172a)' }}>{selectedParking.opening_hours}</strong>
                     </div>
                   </div>
 

@@ -419,7 +419,17 @@ if (window.location.hostname === '127.0.0.1' && window.location.port === '3000')
       <BrowserRouter>
         <ScrollToTop />
         <AuthProvider>
-          <React.Suspense fallback={<div className="page-width">Đang tải chức năng…</div>}>
+          <React.Suspense
+            fallback={
+              <div className="oc-page-loader" role="status" aria-live="polite">
+                <div className="oc-page-loader-card">
+                  <div className="oc-page-loader-spinner" />
+                  <div className="oc-page-loader-title">OpenCity</div>
+                  <div className="oc-page-loader-sub">Đang tải dữ liệu đô thị…</div>
+                </div>
+              </div>
+            }
+          >
             <Routes>
               <Route path="/auth/callback" element={<AuthCallback />} />
               <Route element={<Shell />}>
