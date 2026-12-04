@@ -1,0 +1,16 @@
+OpenCity Web Portal (opencity-frontend-main)
+Copyright 2026 HouHackathon-CHP
+
+This product includes software developed at
+HouHackathon-CHP (https://github.com/HouHackathon-CHP).
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-Party Components & Map Attributions:
+- React, Vite — MIT
+- TypeScript, oidc-client-ts — Apache-2.0
+- Lucide Icons — ISC
+- MapLibre GL JS — BSD-3-Clause
+- OpenStreetMap standard raster tiles (default tile URL) —
+  © OpenStreetMap contributors (ODbL, https://www.openstreetmap.org/copyright)
+
+See docs/license-audit.md and run `npm run check:licenses` for the full lockfile check.
