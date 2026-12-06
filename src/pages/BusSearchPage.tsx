@@ -62,6 +62,8 @@ import {
   type RouteRecommendation,
   type RouteStopRef,
 } from '../lib/api';
+import { DirectionsPanel } from '../components/DirectionsPanel';
+import { createPinElement, fetchRoadRoute, locateUser, setPinHeading, watchUser } from '../lib/directions';
 
 const POSITRON_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
@@ -259,6 +261,10 @@ export function BusSearchPage() {
     lng: 105.8542,
     isDefault: true,
   });
+  const userMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const userHeadingRef = useRef<number | null>(null);
+  const userFixRef = useRef<{ lat: number; lng: number } | null>(null);
+  const initialZoomDoneRef = useRef(false);
   const [nearbyStops, setNearbyStops] = useState<BusStopSummary[]>([]);
   const [nearbyLoading, setNearbyLoading] = useState(false);
 
@@ -326,9 +332,12 @@ export function BusSearchPage() {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
+  const walkSeqRef = useRef(0);
   const hasInitializedHanoiOverviewRef = useRef(false);
   const [isMapReady, setIsMapReady] = useState(false);
   const [selectedStopId, setSelectedStopId] = useState<string | null>(null);
+  const [stopTarget, setStopTarget] = useState<{ id: string; name: string; lat: number; lng: number } | null>(null);
+  const setStopTargetRef = useRef(setStopTarget);
 
   const STOPS_PER_PAGE = 25;
   const rawStopPage = parseInt(searchParams.get('page') || '1', 10);
@@ -500,7 +509,7 @@ export function BusSearchPage() {
   }, [fromQuery, toQuery, fromCoords, toCoords, tripPlannerMode, userLocation, stops, token]);
 
   const handleQuickDestinationSearch = useCallback(
-    async (destName: string, destCoords?: { lat: number; lng: number } | null) => {
+    async (destName: string, destCoords?: { lat: number; lng: number } | null, originOverride?: { lat: number; lng: number }) => {
       const cleanName = destName.trim();
       if (!cleanName) return;
 
@@ -521,7 +530,7 @@ export function BusSearchPage() {
 
       setToCoords(targetCoords);
       setFromQuery('Vị trí hiện tại của tôi');
-      const origin = { lat: userLocation.lat, lng: userLocation.lng };
+      const origin = originOverride ?? { lat: userLocation.lat, lng: userLocation.lng };
       setFromCoords(origin);
       setTripPlannerMode('my_location');
       setSelectedRoute(null);
@@ -774,6 +783,27 @@ export function BusSearchPage() {
     fetchAudit();
   }, [fetchRoutes, fetchStops, fetchAudit]);
 
+  const handledLinkRef = useRef('');
+  useEffect(() => {
+    const lat = Number(searchParams.get('to_lat'));
+    const lng = Number(searchParams.get('to_lng'));
+    const key = `${lat},${lng}`;
+    if (!lat || !lng || handledLinkRef.current === key) return;
+    handledLinkRef.current = key;
+    const name = searchParams.get('to_name') || 'Điểm đã chọn';
+    // Chờ định vị trước, nếu không sẽ tìm từ tâm Hà Nội mặc định
+    void locateUser()
+      .then((pos) => {
+        setUserLocation({ ...pos, isDefault: false });
+        return pos;
+      })
+      .catch(() => {
+        setToast({ message: 'Chưa định vị được, đang tìm từ trung tâm Hà Nội.', type: 'info' });
+        return { lat: 21.0285, lng: 105.8542 };
+      })
+      .then((origin) => handleQuickDestinationSearch(name, { lat, lng }, origin));
+  }, [searchParams, handleQuickDestinationSearch]);
+
   useEffect(() => {
     const explicitRoute = searchParams.get('route');
     if (explicitRoute && routes.length > 0 && !selectedRoute) {
@@ -786,24 +816,47 @@ export function BusSearchPage() {
     }
   }, [routes, selectedRoute, searchParams, selectRouteById]);
 
+  // Theo dõi vị trí liên tục: marker và hướng nhìn cập nhật trực tiếp, chỉ đổi state khi đã đi xa để không vẽ lại cả bản đồ.
   useEffect(() => {
-    if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          setUserLocation({ lat, lng, isDefault: false });
-          void fetchNearbyStops(lat, lng);
-        },
-        () => {
+    let first = true;
+    const stop = watchUser(
+      (fix) => {
+        userHeadingRef.current = fix.heading;
+        if (fix.heading !== null && userMarkerRef.current) setPinHeading(userMarkerRef.current.getElement(), fix.heading);
+        const last = userFixRef.current;
+        if (!first && last && calcDistKm(last.lat, last.lng, fix.lat, fix.lng) < 0.15) {
+          userMarkerRef.current?.setLngLat([fix.lng, fix.lat]);
+          return;
+        }
+        first = false;
+        userFixRef.current = { lat: fix.lat, lng: fix.lng };
+        setUserLocation({ lat: fix.lat, lng: fix.lng, isDefault: false });
+        void fetchNearbyStops(fix.lat, fix.lng);
+      },
+      () => {
+        if (first) {
+          first = false;
           void fetchNearbyStops(21.0285, 105.8542);
-        },
-        { timeout: 5000 }
-      );
-    } else {
-      void fetchNearbyStops(21.0285, 105.8542);
-    }
+        }
+      },
+    );
+    return stop;
   }, [fetchNearbyStops]);
+
+  // Lần đầu có vị trí thật thì zoom thẳng vào người dùng, quay theo hướng họ đang nhìn; sau đó để họ tự kéo.
+  useEffect(() => {
+    if (!isMapReady || userLocation.isDefault || initialZoomDoneRef.current) return;
+    initialZoomDoneRef.current = true;
+    if (searchParams.get('to_lat') || searchParams.get('route')) return;
+    mapRef.current?.flyTo({
+      center: [userLocation.lng, userLocation.lat],
+      zoom: 16,
+      pitch: 50,
+      bearing: userHeadingRef.current ?? -12,
+      duration: 1200,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMapReady, userLocation.isDefault]);
 
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
@@ -821,6 +874,13 @@ export function BusSearchPage() {
       pitch: 42,
       bearing: -12,
       maxPitch: 85,
+    });
+
+    // Chưa có hướng thật thì mũi tên theo hướng camera
+    map.on('rotate', () => {
+      if (userHeadingRef.current === null && userMarkerRef.current) {
+        setPinHeading(userMarkerRef.current.getElement(), null, map.getBearing());
+      }
     });
 
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
@@ -1021,7 +1081,7 @@ export function BusSearchPage() {
         const passingCount = routesList.length;
 
         const routesBadgesHtml = routesList.map((rNum: string) => {
-          return `<button type="button" class="popup-route-pill" data-route="${rNum}" style="background:#2563eb;color:#fff;border:none;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;margin:3px 2px;display:inline-flex;align-items:center;gap:4px;">
+          return `<button type="button" class="popup-route-pill" data-route="${rNum}" style="background:#2563eb;color:#fff;border:none;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;margin:3px 2px;display:inline-flex;align-items:center;gap:4px;">
             <span>Tuyến ${rNum}</span>
             <span style="font-size:10px;opacity:0.85;">➔</span>
           </button>`;
@@ -1033,14 +1093,15 @@ export function BusSearchPage() {
 
         const popupHtml = `
           <div style="font-family: inherit; padding: 6px; min-width: 210px;">
-            <div style="font-weight: 800; font-size: 13.5px; color: #0f172a;">${props.name}</div>
+            <div style="font-weight: 700; font-size: 13.5px; color: #0f172a;">${props.name}</div>
             <div style="font-size: 11.5px; color: #64748b; margin-top: 2px;">${props.address || 'Hà Nội'} ${distText ? `• <strong style="color:#0284c7;">${distText}</strong>` : ''}</div>
             <div style="margin-top: 8px; border-top: 1px solid #e2e8f0; padding-top: 6px;">
-              <small style="color: #0369a1; font-weight: 700; font-size: 11px;">CHỌN TUYẾN ĐỂ XEM LỘ TRÌNH (${passingCount}):</small>
+              <small style="color: #0369a1; font-weight: 600; font-size: 11px;">CHỌN TUYẾN ĐỂ XEM LỘ TRÌNH (${passingCount}):</small>
               <div style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px;">
                 ${routesBadgesHtml || '<span style="color:#94a3b8;font-size:11px;">Chưa gắn tuyến</span>'}
               </div>
             </div>
+            <button type="button" class="popup-directions" style="margin-top:8px;width:100%;background:#0369a1;color:#fff;border:none;padding:7px 9px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;">Chỉ đường đến trạm này</button>
           </div>
         `;
 
@@ -1052,6 +1113,11 @@ export function BusSearchPage() {
           .setLngLat(coordinates)
           .setHTML(popupHtml)
           .addTo(map);
+
+        popup.getElement().querySelector('.popup-directions')?.addEventListener('click', () => {
+          setStopTargetRef.current({ id: props.id, name: props.name, lng: coordinates[0], lat: coordinates[1] });
+          popup.remove();
+        });
 
         popup.on('open', () => {
           const popupEl = popup.getElement();
@@ -1318,6 +1384,19 @@ export function BusSearchPage() {
       }
     };
 
+    const walkSeq = ++walkSeqRef.current;
+    const followRoads = (lines: [number, number][][]) => {
+      setWalkingLines(lines);
+      void Promise.all(
+        lines.map(([a, b]) =>
+          fetchRoadRoute({ lng: a[0], lat: a[1] }, { lng: b[0], lat: b[1] }, 'foot').then((r) => r.coords)
+        )
+      ).then((roads) => {
+        // Bỏ kết quả cũ nếu người dùng đã đổi lộ trình
+        if (walkSeq === walkSeqRef.current) setWalkingLines(roads);
+      });
+    };
+
     const clearWalkingLine = () => {
       if (walkSrc) {
         walkSrc.setData({ type: 'FeatureCollection', features: [] });
@@ -1329,7 +1408,9 @@ export function BusSearchPage() {
     userEl.innerHTML = `
       <div class="user-pulse-ring"></div>
       <div class="user-center-dot"></div>
+      <div class="user-heading-cone"></div>
     `;
+    setPinHeading(userEl, userHeadingRef.current, map.getBearing());
     userEl.title = userLocation.isDefault ? 'Tâm tìm kiếm (Hà Nội)' : 'Vị trí hiện tại của bạn';
 
     const userPopup = new maplibregl.Popup({ offset: 15, closeButton: false }).setHTML(`
@@ -1341,11 +1422,12 @@ export function BusSearchPage() {
       </div>
     `);
 
-    const userMarker = new maplibregl.Marker({ element: userEl })
+    const userMarker = new maplibregl.Marker({ element: userEl, rotationAlignment: 'map', pitchAlignment: 'viewport' })
       .setLngLat([userLocation.lng, userLocation.lat])
       .setPopup(userPopup)
       .addTo(map);
     markersRef.current.push(userMarker);
+    userMarkerRef.current = userMarker;
 
     if (activeTab === 'find' && recommendations.length > 0 && !selectedRoute) {
       const clusterSrc = map.getSource('stops-cluster-source') as maplibregl.GeoJSONSource | undefined;
@@ -1367,7 +1449,13 @@ export function BusSearchPage() {
           walkLines.push([alightCoord, destCoord]);
         }
       }
-      setWalkingLines(walkLines);
+      followRoads(walkLines);
+
+      if (calcDistKm(userLocation.lat, userLocation.lng, originCoord[1], originCoord[0]) > 0.03) {
+        markersRef.current.push(
+          new maplibregl.Marker({ element: createPinElement('origin', 'Điểm đi') }).setLngLat(originCoord).addTo(map)
+        );
+      }
 
       let tripCoords: [number, number][] = [];
       if (activeRec.path_segment && activeRec.path_segment.length > 0) {
@@ -1429,7 +1517,7 @@ export function BusSearchPage() {
 
         const nodePopup = new maplibregl.Popup({ offset: 12 }).setHTML(`
           <div style="font-family: inherit; padding: 5px 8px; min-width: 175px;">
-            <div style="font-weight: 700; font-size: 12.5px; color: #0f172a;">${st.name}</div>
+            <div style="font-weight: 600; font-size: 12.5px; color: #0f172a;">${st.name}</div>
             <div style="font-size: 11px; color: #64748b; margin-top: 2px;">${st.address || 'Hà Nội'}</div>
             <div style="font-size: 10.5px; color: #0284c7; margin-top: 4px; font-weight: 600;">Điểm dừng đón/trả #${st.stop_order} • Tuyến ${activeRec.route_number}</div>
           </div>
@@ -1442,19 +1530,10 @@ export function BusSearchPage() {
         markersRef.current.push(nodeMarker);
       });
 
-      const boardEl = document.createElement('div');
-      boardEl.className = 'bus-stop-map-marker transit-board-marker';
-      boardEl.style.backgroundColor = '#16a34a';
-      boardEl.innerHTML = `
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/>
-          <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/>
-          <circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>
-        </svg>
-      `;
+      const boardEl = createPinElement('board', `Đón xe: ${activeRec.board_stop.name}`);
       const boardPopup = new maplibregl.Popup({ offset: 20 }).setHTML(`
         <div style="font-family: inherit; padding: 5px 8px;">
-          <div style="font-weight: 800; font-size: 13px; color: #16a34a;">Đón xe: ${activeRec.board_stop.name}</div>
+          <div style="font-weight: 700; font-size: 13px; color: #16a34a;">Đón xe: ${activeRec.board_stop.name}</div>
           <div style="font-size: 12px; color: #475569; margin-top: 2px;">${activeRec.board_stop.address || 'Hà Nội'}</div>
           <div style="font-size: 11px; color: #0284c7; margin-top: 4px; font-weight: 600;">Lên Tuyến ${activeRec.route_number} (Trạm #${activeRec.board_stop.stop_order})</div>
         </div>
@@ -1466,17 +1545,10 @@ export function BusSearchPage() {
       markersRef.current.push(boardMarker);
 
       if (activeRec.transfer_stop) {
-        const transEl = document.createElement('div');
-        transEl.className = 'bus-stop-map-marker transit-transfer-marker';
-        transEl.style.backgroundColor = '#ea580c';
-        transEl.innerHTML = `
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>
-          </svg>
-        `;
+        const transEl = createPinElement('transfer', `Chuyển tuyến: ${activeRec.transfer_stop.name}`);
         const transPopup = new maplibregl.Popup({ offset: 20 }).setHTML(`
           <div style="font-family: inherit; padding: 5px 8px;">
-            <div style="font-weight: 800; font-size: 13px; color: #ea580c;">Chuyển tuyến: ${activeRec.transfer_stop.name}</div>
+            <div style="font-weight: 700; font-size: 13px; color: #ea580c;">Chuyển tuyến: ${activeRec.transfer_stop.name}</div>
             <div style="font-size: 11px; color: #475569; margin-top: 2px;">Đổi sang Tuyến ${activeRec.second_route_number}</div>
           </div>
         `);
@@ -1487,17 +1559,10 @@ export function BusSearchPage() {
         markersRef.current.push(transMarker);
       }
 
-      const alightEl = document.createElement('div');
-      alightEl.className = 'bus-stop-map-marker transit-alight-marker';
-      alightEl.style.backgroundColor = '#dc2626';
-      alightEl.innerHTML = `
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="#ffffff" stroke="none">
-          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
-        </svg>
-      `;
+      const alightEl = createPinElement('alight', `Xuống xe: ${activeRec.alight_stop.name}`);
       const alightPopup = new maplibregl.Popup({ offset: 20 }).setHTML(`
         <div style="font-family: inherit; padding: 5px 8px;">
-          <div style="font-weight: 800; font-size: 13px; color: #dc2626;">Xuống xe: ${activeRec.alight_stop.name}</div>
+          <div style="font-weight: 700; font-size: 13px; color: #dc2626;">Xuống xe: ${activeRec.alight_stop.name}</div>
           <div style="font-size: 12px; color: #475569; margin-top: 2px;">${activeRec.alight_stop.address || 'Hà Nội'}</div>
           <div style="font-size: 11px; color: #0284c7; margin-top: 4px; font-weight: 600;">Trạm kết thúc #${activeRec.alight_stop.stop_order}</div>
         </div>
@@ -1512,17 +1577,10 @@ export function BusSearchPage() {
         const destCoord: [number, number] = [toCoords.lng, toCoords.lat];
         const distFromAlight = calcDistKm(alightCoord[1], alightCoord[0], destCoord[1], destCoord[0]);
         if (distFromAlight > 0.03) {
-          const destEl = document.createElement('div');
-          destEl.className = 'bus-stop-map-marker destination-target-marker';
-          destEl.style.backgroundColor = '#e11d48';
-          destEl.innerHTML = `
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="#ffffff" stroke="none">
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
-            </svg>
-          `;
+          const destEl = createPinElement('destination', `Điểm muốn đến: ${toQuery}`);
           const destPopup = new maplibregl.Popup({ offset: 20 }).setHTML(`
             <div style="font-family: inherit; padding: 5px 8px;">
-              <div style="font-weight: 800; font-size: 13px; color: #e11d48;">Điểm muốn đến: ${toQuery}</div>
+              <div style="font-weight: 700; font-size: 13px; color: #e11d48;">Điểm muốn đến: ${toQuery}</div>
               <div style="font-size: 11.5px; color: #475569; margin-top: 2px;">Đi bộ ~${Math.round(distFromAlight * 1000)}m từ trạm ${activeRec.alight_stop.name}</div>
             </div>
           `);
@@ -1584,13 +1642,16 @@ export function BusSearchPage() {
 
       if (!hasInitializedHanoiOverviewRef.current && displayStops.length > 0) {
         hasInitializedHanoiOverviewRef.current = true;
-        map.flyTo({
-          center: [105.820, 21.015],
-          zoom: 11.8,
-          pitch: 35,
-          bearing: -10,
-          duration: 900,
-        });
+        // Đã zoom vào vị trí người dùng thì không kéo camera ra toàn cảnh Hà Nội nữa
+        if (!initialZoomDoneRef.current) {
+          map.flyTo({
+            center: [105.820, 21.015],
+            zoom: 11.8,
+            pitch: 35,
+            bearing: -10,
+            duration: 900,
+          });
+        }
       } else if (activeTab === 'stops' && stopSearchQuery.trim() && displayStops.length > 0) {
         const bounds = new maplibregl.LngLatBounds();
         displayStops.slice(0, 50).forEach((st) => bounds.extend([st.longitude, st.latitude]));
@@ -1676,7 +1737,7 @@ export function BusSearchPage() {
 
       const distFromUser = calcDistKm(userLocation.lat, userLocation.lng, stop.latitude, stop.longitude);
       const walkInfoHtml = distFromUser <= 2.0
-        ? `<div style="margin-top: 5px; padding: 4px 6px; background: #e0f2fe; border-radius: 6px; color: #0369a1; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 4px;">
+        ? `<div style="margin-top: 5px; padding: 4px 6px; background: #e0f2fe; border-radius: 6px; color: #0369a1; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 4px;">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.5-2 8.5V16c0 1.1-.9 2-2 2s-2-.9-2-2Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.5 2 8.5V20c0 1.1.9 2 2 2s2-.9 2-2Z"/></svg>
             <span>Cách vị trí của bạn: ~${Math.max(1, Math.round(distFromUser / 0.075))} phút đi bộ (${formatDist(distFromUser)})</span>
            </div>`
@@ -1684,17 +1745,33 @@ export function BusSearchPage() {
 
       const popup = new maplibregl.Popup({ offset: 25, closeButton: false }).setHTML(`
         <div style="font-family: inherit; padding: 4px;">
-          <div style="font-weight: 800; font-size: 13px; color: ${routeColor}">Trạm #${stop.stop_order}: ${stop.name}</div>
+          <div style="font-weight: 700; font-size: 13px; color: ${routeColor}">Trạm #${stop.stop_order}: ${stop.name}</div>
           <div style="font-size: 12px; color: #475569; margin-top: 3px;">${stop.address || 'Hà Nội'}</div>
           ${walkInfoHtml}
           <div style="font-size: 11px; color: #0284c7; margin-top: 5px; font-weight: 600;">Tuyến ${selectedRoute.route_number} • Mạng lưới xe buýt</div>
+          <button type="button" class="popup-directions" style="margin-top:8px;width:100%;background:#0369a1;color:#fff;border:none;padding:7px 9px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;">Chỉ đường đến trạm này</button>
         </div>
       `);
+
+      popup.on('open', () => {
+        const button = popup.getElement().querySelector<HTMLButtonElement>('.popup-directions');
+        if (button) {
+          button.onclick = () => {
+            setStopTarget({ id: stop.stop_id, name: stop.name, lat: stop.latitude, lng: stop.longitude });
+            popup.remove();
+          };
+        }
+      });
 
       const marker = new maplibregl.Marker({ element: el })
         .setLngLat([stop.longitude, stop.latitude])
         .setPopup(popup)
         .addTo(map);
+
+      // Marker được vẽ lại khi chọn trạm, nên phải mở lại popup
+      if (stop.stop_id === selectedStopId) {
+        marker.togglePopup();
+      }
 
       markersRef.current.push(marker);
     });
@@ -2232,10 +2309,10 @@ export function BusSearchPage() {
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: 800, color: direction === 'forward' ? '#1d4ed8' : '#475569' }}>
+                            <span style={{ fontSize: '12px', fontWeight: 700, color: direction === 'forward' ? '#1d4ed8' : '#475569' }}>
                               Chiều đi
                             </span>
-                            <span style={{ fontSize: '11px', fontWeight: 700, padding: '1px 6px', borderRadius: '10px', background: direction === 'forward' ? '#dbeafe' : '#f1f5f9', color: direction === 'forward' ? '#1e40af' : '#64748b' }}>
+                            <span style={{ fontSize: '11px', fontWeight: 600, padding: '1px 6px', borderRadius: '10px', background: direction === 'forward' ? '#dbeafe' : '#f1f5f9', color: direction === 'forward' ? '#1e40af' : '#64748b' }}>
                               {selectedRoute.forward_stops?.length || 0} trạm
                             </span>
                           </div>
@@ -2260,10 +2337,10 @@ export function BusSearchPage() {
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: 800, color: direction === 'backward' ? '#1d4ed8' : '#475569' }}>
+                            <span style={{ fontSize: '12px', fontWeight: 700, color: direction === 'backward' ? '#1d4ed8' : '#475569' }}>
                               Chiều về
                             </span>
-                            <span style={{ fontSize: '11px', fontWeight: 700, padding: '1px 6px', borderRadius: '10px', background: direction === 'backward' ? '#dbeafe' : '#f1f5f9', color: direction === 'backward' ? '#1e40af' : '#64748b' }}>
+                            <span style={{ fontSize: '11px', fontWeight: 600, padding: '1px 6px', borderRadius: '10px', background: direction === 'backward' ? '#dbeafe' : '#f1f5f9', color: direction === 'backward' ? '#1e40af' : '#64748b' }}>
                               {selectedRoute.backward_stops?.length || 0} trạm
                             </span>
                           </div>
@@ -2367,7 +2444,7 @@ export function BusSearchPage() {
 
                         {showQuickDestSuggestions && (
                           <div className="suggestions-dropdown quick-dest-dropdown" style={{ top: '100%', marginTop: 6, zIndex: 100 }}>
-                            <div style={{ padding: '6px 12px', fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                            <div style={{ padding: '6px 12px', fontSize: '11px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
                               Điểm đến đề xuất quanh Hà Nội
                             </div>
                             {quickDestSuggestions.map((st) => (
@@ -2563,9 +2640,6 @@ export function BusSearchPage() {
               <div className="bus-find-view">
                 <div className="trip-planner-box">
                   <h3>Tìm lộ trình di chuyển bằng xe buýt</h3>
-                  <p className="subtext">
-                    Chọn chế độ tìm kiếm: đi từ vị trí của bạn (tự tìm bến gần nhất) hoặc tùy chọn điểm đi.
-                  </p>
 
                   <div className="planner-mode-selector">
                     <button
@@ -2711,7 +2785,7 @@ export function BusSearchPage() {
                         />
                         {showToSuggestions && (
                           <div className="suggestions-dropdown">
-                            <div style={{ padding: '6px 12px', fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                            <div style={{ padding: '6px 12px', fontSize: '11px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
                               Điểm đến gợi ý
                             </div>
                             {toSuggestions.map((st) => (
@@ -2853,7 +2927,7 @@ export function BusSearchPage() {
                                   Tuyến {rec.route_number}
                                 </div>
                                 {isSelected && (
-                                  <span style={{ fontSize: '11.5px', fontWeight: 800, color: '#0369a1', background: '#e0f2fe', padding: '3px 8px', borderRadius: 8, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                  <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#0369a1', background: '#e0f2fe', padding: '3px 8px', borderRadius: 8, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                                     <CheckCircle2 size={13} /> Đang chọn trên bản đồ
                                   </span>
                                 )}
@@ -2865,7 +2939,7 @@ export function BusSearchPage() {
                             </div>
 
                             <div className="rec-route-name">{rec.route_name}</div>
-                            <div style={{ fontSize: '12px', color: '#0369a1', fontWeight: 700, marginBottom: 8, background: '#f8fafc', padding: '6px 10px', borderRadius: 8, border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <div style={{ fontSize: '12px', color: '#0369a1', fontWeight: 600, marginBottom: 8, background: '#f8fafc', padding: '6px 10px', borderRadius: 8, border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: 6 }}>
                               <MapPin size={13} className="text-sky-600 shrink-0" />
                               <span>Lộ trình chuyến: <strong style={{ color: '#0f172a' }}>{rec.board_stop.name} ➔ {rec.alight_stop.name}</strong></span>
                             </div>
@@ -2891,7 +2965,7 @@ export function BusSearchPage() {
                                   <div className="eco-saving-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 9px', borderRadius: 6, background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#166534', fontSize: '11.5px', fontWeight: 600 }}>
                                     <span>🌱 Tiết kiệm ~{co2SavedGrams}g CO₂ so với xe máy</span>
                                     {isElectric && (
-                                      <span style={{ background: '#22c55e', color: '#fff', padding: '1px 6px', borderRadius: 4, fontSize: '10px', fontWeight: 800 }}>⚡ Buýt điện Net Zero</span>
+                                      <span style={{ background: '#22c55e', color: '#fff', padding: '1px 6px', borderRadius: 4, fontSize: '10px', fontWeight: 700 }}>⚡ Buýt điện Net Zero</span>
                                     )}
                                   </div>
                                   <button
@@ -3028,7 +3102,7 @@ export function BusSearchPage() {
 
             {activeTab === 'stops' && (
               <div className="bus-stops-view">
-                <div className="bus-filter-box" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                <div className="bus-filter-box" style={{ display: 'flex', flexDirection: 'row', gap: 10, alignItems: 'center' }}>
                   <div className="bus-search-input-wrapper" style={{ flex: 1 }}>
                     <Search size={16} className="search-icon" />
                     <input
@@ -3219,7 +3293,7 @@ export function BusSearchPage() {
                         <ShieldCheck size={22} />
                       </div>
                       <div>
-                        <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#0f172a' }}>
+                        <div style={{ fontWeight: 600, fontSize: '0.95rem', color: '#0f172a' }}>
                           Khu vực Quản trị & Điều hành Tuyến
                         </div>
                         <div style={{ fontSize: '0.85rem', color: '#64748b', marginTop: 2 }}>
@@ -3297,7 +3371,7 @@ export function BusSearchPage() {
                   <button
                     type="button"
                     className="btn-clear-selection"
-                    style={{ marginLeft: 6, padding: '3px 10px', fontSize: '11px', fontWeight: 700, background: '#e0f2fe', color: '#0369a1', border: '1px solid #bae6fd', borderRadius: 8, cursor: 'pointer' }}
+                    style={{ marginLeft: 6, padding: '3px 10px', fontSize: '11px', fontWeight: 600, background: '#e0f2fe', color: '#0369a1', border: '1px solid #bae6fd', borderRadius: 8, cursor: 'pointer' }}
                     onClick={() => {
                       setSelectedRoute(null);
                       if (recommendations.length > 0) {
@@ -3315,7 +3389,7 @@ export function BusSearchPage() {
                     className="dot"
                     style={{ backgroundColor: recommendations[selectedRecIndex ?? 0]?.color || '#2563eb' }}
                   />
-                  <span style={{ fontWeight: 700, color: '#0f172a' }}>
+                  <span style={{ fontWeight: 600, color: '#0f172a' }}>
                     Chỉ dẫn: Tuyến {recommendations[selectedRecIndex ?? 0]?.route_number} ({recommendations[selectedRecIndex ?? 0]?.board_stop.name} ➔ {recommendations[selectedRecIndex ?? 0]?.alight_stop.name})
                   </span>
                 </div>
@@ -3332,6 +3406,25 @@ export function BusSearchPage() {
             </div>
 
             <div className="map-canvas-container" ref={mapContainerRef}>
+              {stopTarget && (
+                <div style={{ position: 'absolute', left: 12, bottom: 44, zIndex: 20, width: 'min(330px, calc(100% - 24px))', background: '#ffffff', borderRadius: 12, padding: 12, boxShadow: '0 8px 24px rgba(15,23,42,0.18)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginBottom: 8 }}>
+                    <strong style={{ fontSize: 13, color: '#0f172a' }}>{stopTarget.name}</strong>
+                    <button type="button" aria-label="Đóng chỉ đường" onClick={() => setStopTarget(null)} style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#64748b', fontSize: 18, lineHeight: 1 }}>×</button>
+                  </div>
+                  <DirectionsPanel
+                    key={stopTarget.id}
+                    mapRef={mapRef}
+                    userLocation={userLocation.isDefault ? null : userLocation}
+                    destination={stopTarget}
+                    autoStart="bus"
+                    onBus={() => {
+                      setStopTarget(null);
+                      void handleQuickDestinationSearch(stopTarget.name, { lat: stopTarget.lat, lng: stopTarget.lng });
+                    }}
+                  />
+                </div>
+              )}
               <div className="map-floating-bar">
                 <button
                   type="button"

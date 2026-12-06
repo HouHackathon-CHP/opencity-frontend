@@ -326,7 +326,7 @@ function HomePage() {
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       fontSize: '12px',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       color: 'var(--color-text-secondary)',
                       textDecoration: 'underline',
                     }}

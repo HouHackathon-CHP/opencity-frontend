@@ -56,7 +56,7 @@
   --color-bg-card: #ffffff;
   --color-bg-muted: #f1f5f9;
 
-  --color-text-main: #0f172a;
+  --color-text-main: #1e293b;
   --color-text-secondary: #475569;
   --color-text-muted: #64748b;
   --color-text-light: #94a3b8;
@@ -93,7 +93,7 @@
 }
 
 .logo-lockup__title {
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1;
 }
@@ -103,7 +103,7 @@
 }
 
 .logo-lockup__subtitle {
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.12em;
   line-height: 1.2;
   margin-top: 4px;
@@ -123,7 +123,7 @@
   display: block;
   color: #fff;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.025em;
 }
 
@@ -131,7 +131,7 @@
   display: block;
   color: #94a3b8;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -222,7 +222,7 @@ a {
 
 .oc-page-loader-title {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-primary, #0f172a);
 }
 
@@ -292,7 +292,7 @@ a {
   background: rgba(255, 255, 255, 0.12);
   color: #93c5fd;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 2px 7px;
   border-radius: var(--radius-sm);
   letter-spacing: 0.05em;
@@ -376,7 +376,7 @@ a {
 
 .brand-title {
   font-size: 21px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   color: #0f172a;
   line-height: 1;
@@ -428,7 +428,7 @@ a {
 .nav-link.active {
   color: var(--color-primary);
   background-color: var(--color-primary-light);
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: inset 0 0 0 1px var(--color-primary-border);
 }
 
@@ -449,7 +449,7 @@ a {
   color: #ffffff;
   border-radius: var(--radius-md);
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
   transition: all 0.2s;
 }
@@ -463,7 +463,7 @@ a {
   border: 1px solid var(--color-primary-border);
   border-radius: var(--radius-md);
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .register-btn:hover {
@@ -490,7 +490,7 @@ a {
   border: 1px solid var(--color-primary-border);
   border-radius: var(--radius-md);
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .register-btn:hover {
@@ -522,7 +522,7 @@ a {
   padding: 5px 10px;
   border-radius: var(--radius-full);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
 }
 
@@ -552,7 +552,7 @@ a {
   color: #ffffff;
   display: grid;
   place-items: center;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 14px;
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
 }
@@ -564,7 +564,7 @@ a {
 
 .user-name {
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
   max-width: 130px;
   white-space: nowrap;
@@ -664,7 +664,7 @@ a {
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--radius-full);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: #93c5fd;
   backdrop-filter: blur(8px);
   margin-bottom: 22px;
@@ -680,7 +680,7 @@ a {
 
 .hero-main-title {
   font-size: clamp(34px, 4.2vw, 54px);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.04em;
   margin: 0 0 20px;
@@ -717,7 +717,7 @@ a {
   color: #ffffff;
   border-radius: var(--radius-md);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
   transition: all 0.2s;
 }
@@ -770,7 +770,7 @@ a {
 
 .metric-number {
   font-size: 26px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   color: #ffffff;
   line-height: 1.1;
@@ -808,7 +808,7 @@ a {
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--color-primary);
   text-transform: uppercase;
@@ -817,7 +817,7 @@ a {
 
 .section-title {
   font-size: 26px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--color-text-main);
   margin: 0;
@@ -872,7 +872,7 @@ a {
 
 .tile-status {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 4px 9px;
   border-radius: var(--radius-full);
   display: inline-flex;
@@ -882,7 +882,7 @@ a {
 
 .tile-title {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
   line-height: 1.35;
   margin-bottom: 6px;
@@ -907,7 +907,7 @@ a {
   gap: 5px;
   color: var(--color-primary);
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   transition: gap 0.15s;
 }
 
@@ -1012,7 +1012,7 @@ a {
   border: 1px solid var(--color-border);
   color: var(--color-text-secondary);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   transition: all 0.15s;
 }
 
@@ -1034,7 +1034,7 @@ a {
 }
 
 .catalog-count-badge span {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-primary);
 }
 
@@ -1076,7 +1076,7 @@ a {
 
 .cat-count {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 2px 6px;
   border-radius: var(--radius-full);
   background: rgba(0, 0, 0, 0.06);
@@ -1120,7 +1120,7 @@ a {
 
 .group-title {
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--color-text-main);
   margin: 0;
@@ -1128,7 +1128,7 @@ a {
 
 .group-item-counter {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-muted);
 }
 
@@ -1200,7 +1200,7 @@ a {
 
 .service-kind-badge {
   font-size: 9.5px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-text-muted);
@@ -1211,7 +1211,7 @@ a {
   align-items: center;
   gap: 5px;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 3px 8px;
   border-radius: var(--radius-full);
 }
@@ -1243,7 +1243,7 @@ a {
 
 .service-name {
   font-size: 14.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
   margin: 0 0 6px;
   line-height: 1.35;
@@ -1267,7 +1267,7 @@ a {
   align-items: center;
   gap: 5px;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-primary);
 }
 
@@ -1319,7 +1319,7 @@ a {
 
 .catalog-empty-box h3 {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   margin: 0;
 }
 
@@ -1355,7 +1355,7 @@ a {
   align-items: center;
   gap: 7px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.12em;
   color: #6ee7b7;
   text-transform: uppercase;
@@ -1364,7 +1364,7 @@ a {
 
 .callout-heading {
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.3;
   margin: 0 0 12px;
@@ -1388,7 +1388,7 @@ a {
   color: #0f172a;
   border-radius: var(--radius-md);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
   transition: all 0.2s;
@@ -1475,7 +1475,7 @@ html:has(body.modal-open) {
 
 .modal-category-name {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1483,14 +1483,14 @@ html:has(body.modal-open) {
 
 .modal-status-badge {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 3px 8px;
   border-radius: var(--radius-full);
 }
 
 .modal-title {
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   margin: 0;
 }
@@ -1526,7 +1526,7 @@ html:has(body.modal-open) {
 
 .info-panel-val {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
 }
 
@@ -1594,7 +1594,7 @@ html:has(body.modal-open) {
 
 .breadcrumb-current {
   color: var(--color-text-main);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .page-intro-banner {
@@ -1619,7 +1619,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 7px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.12em;
   color: #93c5fd;
   text-transform: uppercase;
@@ -1636,7 +1636,7 @@ html:has(body.modal-open) {
 
 .intro-headline {
   font-size: 32px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   margin: 0 0 10px;
   line-height: 1.2;
@@ -1690,7 +1690,7 @@ html:has(body.modal-open) {
 
 .gate-title {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0 0 6px;
 }
 
@@ -1718,7 +1718,7 @@ html:has(body.modal-open) {
 
 .panel-title-wrap h2 {
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   margin: 0;
 }
@@ -1730,7 +1730,7 @@ html:has(body.modal-open) {
   padding: 4px 10px;
   border-radius: var(--radius-full);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tag-officer {
@@ -1767,7 +1767,7 @@ html:has(body.modal-open) {
   color: var(--color-text-secondary);
   border-radius: var(--radius-md);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   transition: all 0.15s;
 }
 
@@ -1787,7 +1787,7 @@ html:has(body.modal-open) {
   color: var(--color-text-secondary);
   border-radius: var(--radius-sm);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   transition: all 0.15s;
 }
 
@@ -1862,7 +1862,7 @@ html:has(body.modal-open) {
 
 .form-eyebrow {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--color-primary);
   text-transform: uppercase;
@@ -1870,7 +1870,7 @@ html:has(body.modal-open) {
 
 .form-title {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
   margin: 4px 0 0;
 }
 
@@ -1893,7 +1893,7 @@ html:has(body.modal-open) {
 
 .form-field label {
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
 }
 
@@ -1947,7 +1947,7 @@ html:has(body.modal-open) {
   border: 1.5px dashed var(--color-border-hover);
   border-radius: var(--radius-md);
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-secondary);
   cursor: pointer;
   transition: all 0.15s;
@@ -1995,7 +1995,7 @@ html:has(body.modal-open) {
 
 .preview-meta span {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
 }
 
@@ -2089,7 +2089,7 @@ html:has(body.modal-open) {
 .status-tab {
   white-space: nowrap;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 6px 12px;
   border-radius: var(--radius-full);
   background: var(--color-bg-muted);
@@ -2152,7 +2152,7 @@ html:has(body.modal-open) {
 
 .item-category-tag {
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   color: var(--color-primary);
   letter-spacing: 0.05em;
@@ -2160,7 +2160,7 @@ html:has(body.modal-open) {
 
 .item-card-title {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
   line-height: 1.35;
   margin: 0;
@@ -2209,7 +2209,7 @@ html:has(body.modal-open) {
   padding: 3px 8px;
   border-radius: var(--radius-full);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .status-dot-pulse {
@@ -2268,14 +2268,14 @@ html:has(body.modal-open) {
 
 .detail-id-code {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
 }
 
 .detail-title {
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   margin: 6px 0 0;
   line-height: 1.3;
@@ -2338,7 +2338,7 @@ html:has(body.modal-open) {
 
 .section-block-title {
   font-size: 13.5px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-text-muted);
@@ -2375,7 +2375,7 @@ html:has(body.modal-open) {
 
 .meta-cell-val {
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
 }
 
@@ -2384,7 +2384,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 6px;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-primary);
 }
 
@@ -2567,7 +2567,7 @@ html:has(body.modal-open) {
 
 .survey-status-tag {
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 4px 10px;
   border-radius: var(--radius-full);
 }
@@ -2617,7 +2617,7 @@ html:has(body.modal-open) {
 
 .interaction-heading h3 {
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text-main);
   margin: 0;
 }
@@ -2678,7 +2678,7 @@ html:has(body.modal-open) {
 
 .option-label-text {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
   flex: 1;
 }
@@ -2687,7 +2687,7 @@ html:has(body.modal-open) {
   display: inline-block;
   margin-left: 8px;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 2px 7px;
   background: var(--color-accent-subtle);
   color: var(--color-accent-hover);
@@ -2782,7 +2782,7 @@ html:has(body.modal-open) {
   color: #e11d48;
   border-radius: var(--radius-md);
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   transition: all 0.15s;
 }
 
@@ -2831,7 +2831,7 @@ html:has(body.modal-open) {
   border-radius: var(--radius-full);
   background: var(--color-primary-light);
   color: var(--color-primary);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 12px;
   display: grid;
   place-items: center;
@@ -2858,7 +2858,7 @@ html:has(body.modal-open) {
   border-radius: var(--radius-md);
   background: var(--color-bg-card);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-secondary);
   transition: all 0.15s;
 }
@@ -2891,7 +2891,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 5px;
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 3px 9px;
   border-radius: var(--radius-full);
   letter-spacing: 0.04em;
@@ -2918,7 +2918,7 @@ html:has(body.modal-open) {
 
 .bulletin-geo-badge {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   color: #059669;
   background: #ecfdf5;
   padding: 2px 6px;
@@ -2961,7 +2961,7 @@ html:has(body.modal-open) {
 
 .summary-card-label {
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--color-primary);
@@ -3064,7 +3064,7 @@ html:has(body.modal-open) {
 
 .auth-callback-card h2 {
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0;
 }
 
@@ -3136,7 +3136,7 @@ html:has(body.modal-open) {
 
 .footer-links-col h4 {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
   margin: 0 0 16px;
   letter-spacing: -0.01em;
@@ -3271,7 +3271,7 @@ html:has(body.modal-open) {
   background: #2563eb;
   color: #ffffff;
   border-radius: 10px;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13.5px;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -3293,7 +3293,7 @@ html:has(body.modal-open) {
   border: 1px solid #bfdbfe;
   border-radius: 10px;
   color: #1d4ed8;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .mobile-drawer-register-btn:hover {
@@ -3317,7 +3317,7 @@ html:has(body.modal-open) {
 
 .mobile-drawer-section-title {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: #94a3b8;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -3345,7 +3345,7 @@ html:has(body.modal-open) {
 .mobile-drawer-item.active {
   background: #eff6ff;
   color: #1d4ed8;
-  font-weight: 750;
+  font-weight: 600;
 }
 
 @keyframes slideInLeft {
@@ -3707,7 +3707,7 @@ html:has(body.modal-open) {
     border-radius: var(--radius-md);
     color: var(--color-text-muted);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
     transition: all 0.15s;
   }
@@ -3753,7 +3753,7 @@ html:has(body.modal-open) {
   background: var(--color-danger);
   color: white;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 19px;
   text-align: center;
 }
@@ -3886,7 +3886,7 @@ html:has(body.modal-open) {
 .reports-map-eyebrow {
   color: var(--color-primary) !important;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .14em;
 }
 
@@ -3927,7 +3927,7 @@ html:has(body.modal-open) {
 .reports-map-stats span {
   color: var(--color-text-muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .reports-map-stat-overdue strong {
@@ -3951,7 +3951,7 @@ html:has(body.modal-open) {
   gap: 6px;
   color: var(--color-text-secondary);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .reports-map-filters input:not([type="checkbox"]),
@@ -4028,7 +4028,7 @@ html:has(body.modal-open) {
   background: #fff7ed;
   color: #9a3412;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: var(--shadow-sm);
 }
 
@@ -4039,7 +4039,7 @@ html:has(body.modal-open) {
   padding: 11px 14px;
   color: var(--color-text-secondary);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .reports-map-legend span {
@@ -4087,7 +4087,7 @@ html:has(body.modal-open) {
 .reports-map-selected-label {
   color: var(--color-primary);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
 }
@@ -4133,7 +4133,7 @@ html:has(body.modal-open) {
   background: var(--color-bg-muted);
   color: var(--color-text-secondary);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -4196,7 +4196,7 @@ html:has(body.modal-open) {
   color: #b91c1c;
   font-size: 10px;
   font-style: normal;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .reports-map-item>span:not(.reports-map-item-top) {
@@ -4216,7 +4216,7 @@ html:has(body.modal-open) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .reports-map-page .maplibregl-ctrl-attrib {
@@ -4323,7 +4323,7 @@ html:has(body.modal-open) {
 .reports-dashboard-eyebrow {
   color: var(--color-primary) !important;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .14em;
 }
 
@@ -4367,7 +4367,7 @@ html:has(body.modal-open) {
 .reports-dashboard-metric>span {
   color: var(--color-text-secondary);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .reports-dashboard-metric strong {
@@ -4381,7 +4381,7 @@ html:has(body.modal-open) {
   gap: 5px;
   color: var(--color-primary);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .reports-dashboard-metric.tone-blue {
@@ -4437,7 +4437,7 @@ html:has(body.modal-open) {
   margin: 0 0 4px;
   color: var(--color-primary);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .11em;
 }
 
@@ -4449,7 +4449,7 @@ html:has(body.modal-open) {
 .reports-dashboard-panel-heading>span {
   color: var(--color-text-muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .reports-dashboard-urgent-list {
@@ -4488,7 +4488,7 @@ html:has(body.modal-open) {
   padding: 5px 7px;
   border-radius: 6px;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -4672,7 +4672,7 @@ html:has(body.modal-open) {
 .appointment-form label {
   display: grid;
   gap: 7px;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13px;
 }
 
@@ -4754,7 +4754,7 @@ html:has(body.modal-open) {
   background: #fef3c7;
   color: #92400e;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -4862,12 +4862,12 @@ html:has(body.modal-open) {
 
 .triage-panel .triage-warning {
   color: #b45309;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .triage-panel .triage-review {
   color: #047857;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .triage-result {
@@ -4971,7 +4971,7 @@ html:has(body.modal-open) {
   gap: 7px;
   color: var(--color-text-main);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .administrative-feedback-form input,
@@ -5151,7 +5151,7 @@ html:has(body.modal-open) {
   gap: 7px;
   color: var(--color-text-main);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .business-feedback-filters input,
@@ -5216,7 +5216,7 @@ html:has(body.modal-open) {
 .admin-hero .intro-eyebrow {
   color: #bfdbfe;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .12em;
 }
 
@@ -5287,7 +5287,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 5px;
   color: var(--color-primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .admin-modules {
@@ -5397,7 +5397,7 @@ html:has(body.modal-open) {
   display: flex !important;
   align-items: center;
   gap: 10px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hotlines-active input {
@@ -5422,7 +5422,7 @@ html:has(body.modal-open) {
   gap: 5px;
   min-width: min(100%, 320px);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hotlines-list-heading input {
@@ -5465,7 +5465,7 @@ html:has(body.modal-open) {
 
 .hotline-card .hotline-unit {
   color: var(--color-primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hotline-active-tag,
@@ -5474,7 +5474,7 @@ html:has(body.modal-open) {
   padding: 5px 8px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .hotline-active-tag {
@@ -5543,7 +5543,7 @@ html:has(body.modal-open) {
 
 .aqi-hero-label {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--color-text-secondary);
@@ -5559,14 +5559,14 @@ html:has(body.modal-open) {
 
 .aqi-huge-number {
   font-size: 72px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
 }
 
 .aqi-status-pill {
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 6px 16px;
   border-radius: var(--radius-full);
   text-transform: uppercase;
@@ -5592,7 +5592,7 @@ html:has(body.modal-open) {
 
 .aqi-section-title {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text-main);
   display: flex;
   align-items: center;
@@ -5625,7 +5625,7 @@ html:has(body.modal-open) {
 
 .aqi-advice-box strong {
   display: block;
-  font-weight: 750;
+  font-weight: 600;
   color: var(--color-text-main);
   margin-bottom: 5px;
 }
@@ -5650,7 +5650,7 @@ html:has(body.modal-open) {
   padding: 6px 12px;
   border-radius: var(--radius-sm);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--color-text-main);
   box-shadow: var(--shadow-xs);
 }
@@ -5712,13 +5712,13 @@ html:has(body.modal-open) {
 
 .aqi-station-name {
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text-main);
 }
 
 .aqi-station-tag {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--radius-sm);
   background: var(--color-bg-muted);
@@ -5767,13 +5767,13 @@ html:has(body.modal-open) {
   align-items: center;
   justify-content: center;
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 700;
   box-shadow: var(--shadow-xs);
 }
 
 .aqi-station-badge-label {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   margin-top: 5px;
 }
 
@@ -5813,7 +5813,7 @@ html:has(body.modal-open) {
 
 .aqi-metric-cell-title {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-muted);
   display: flex;
   justify-content: space-between;
@@ -5822,7 +5822,7 @@ html:has(body.modal-open) {
 
 .aqi-metric-cell-value {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text-main);
   margin-top: 4px;
 }
@@ -5886,7 +5886,7 @@ html:has(body.modal-open) {
 
 .aqi-modal-title {
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text-main);
   margin: 0;
 }
@@ -5898,7 +5898,7 @@ html:has(body.modal-open) {
 .aqi-form-field label {
   display: block;
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 600;
   color: var(--color-text-main);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -6001,7 +6001,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  font-weight: 750;
+  font-weight: 600;
   color: var(--color-text-main);
 }
 
@@ -6010,7 +6010,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 6px;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-primary);
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
@@ -6028,7 +6028,7 @@ html:has(body.modal-open) {
   gap: 5px;
   padding: 4px 10px;
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 600;
   border-radius: var(--radius-full);
   border: none;
   background: transparent;
@@ -6046,13 +6046,13 @@ html:has(body.modal-open) {
 .aqi-theme-btn.is-active {
   background: white;
   color: var(--color-primary);
-  font-weight: 750;
+  font-weight: 600;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
 .aqi-station-badge-count {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--radius-full);
   background: var(--color-bg-muted);
@@ -6088,7 +6088,7 @@ html:has(body.modal-open) {
   background: var(--color-primary-light);
   color: var(--color-primary);
   border-color: var(--color-primary);
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .aqi-map-canvas {
@@ -6112,7 +6112,7 @@ html:has(body.modal-open) {
 }
 
 .aqi-legend-title {
-  font-weight: 750;
+  font-weight: 600;
   color: var(--color-text-main);
   margin-right: 2px;
 }
@@ -6153,7 +6153,7 @@ html:has(body.modal-open) {
 
 .aqi-quick-nav-label {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -6193,7 +6193,7 @@ html:has(body.modal-open) {
   background: var(--color-primary-light);
   border-color: var(--color-primary);
   color: var(--color-primary);
-  font-weight: 750;
+  font-weight: 600;
   box-shadow: 0 0 0 1px var(--color-primary);
 }
 
@@ -6212,7 +6212,7 @@ html:has(body.modal-open) {
 
 .aqi-btn-val {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* Station Detail Header */
@@ -6236,7 +6236,7 @@ html:has(body.modal-open) {
 
 .aqi-code-tag {
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 2px 7px;
   border-radius: var(--radius-sm);
   background: var(--color-bg-muted);
@@ -6253,7 +6253,7 @@ html:has(body.modal-open) {
 
 .aqi-station-heading {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text-main);
   margin: 2px 0 0 0;
   line-height: 1.25;
@@ -6283,7 +6283,7 @@ html:has(body.modal-open) {
   padding: 2.5px 8px;
   border-radius: var(--radius-full);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   background: #ecfdf5;
   color: #059669;
   border: 1px solid #a7f3d0;
@@ -6296,7 +6296,7 @@ html:has(body.modal-open) {
   padding: 2.5px 8px;
   border-radius: var(--radius-full);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   background: #fffbeb;
   color: #b45309;
   border: 1px solid #fde68a;
@@ -6309,7 +6309,7 @@ html:has(body.modal-open) {
   padding: 2.5px 8px;
   border-radius: var(--radius-full);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   background: #f1f5f9;
   color: #475569;
   border: 1px solid #cbd5e1;
@@ -6341,7 +6341,7 @@ html:has(body.modal-open) {
 
 .aqi-hero-label {
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-text-muted);
@@ -6349,7 +6349,7 @@ html:has(body.modal-open) {
 
 .aqi-hero-val {
   font-size: 38px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -6361,7 +6361,7 @@ html:has(body.modal-open) {
   padding: 3px 8px;
   border-radius: var(--radius-full);
   font-size: 11px;
-  font-weight: 750;
+  font-weight: 600;
   margin-top: 2px;
 }
 
@@ -6394,7 +6394,7 @@ html:has(body.modal-open) {
 
 .aqi-hero-metric .m-val {
   font-size: 13.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text-main);
 }
 
@@ -6413,7 +6413,7 @@ html:has(body.modal-open) {
 
 .aqi-op-label {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -6432,7 +6432,7 @@ html:has(body.modal-open) {
   padding: 5px 10px;
   border-radius: var(--radius-sm);
   font-size: 11.5px;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
   border: 1px solid #cbd5e1;
   background: white;
@@ -6508,7 +6508,7 @@ html:has(body.modal-open) {
 
 .aqi-advisory-heading {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text-main);
 }
 
@@ -6538,7 +6538,7 @@ html:has(body.modal-open) {
 }
 
 .advisory-role-label {
-  font-weight: 750;
+  font-weight: 600;
   color: var(--color-text-main);
 }
 
@@ -6559,7 +6559,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 6px;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -6607,7 +6607,7 @@ html:has(body.modal-open) {
 }
 
 .aqi-hist-val {
-  font-weight: 750;
+  font-weight: 600;
   font-size: 11.5px;
 }
 
@@ -6662,7 +6662,7 @@ html:has(body.modal-open) {
   padding: 4px 10px;
   border-radius: 20px;
   color: #ffffff;
-  font-weight: 750;
+  font-weight: 600;
   font-size: 11.5px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
   border: 2px solid #ffffff;
@@ -6675,7 +6675,7 @@ html:has(body.modal-open) {
 }
 
 .aqi-marker-bubble .aqi-zone-name {
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.01em;
 }
 
@@ -6684,7 +6684,7 @@ html:has(body.modal-open) {
 }
 
 .aqi-marker-bubble .aqi-zone-aqi {
-  font-weight: 800;
+  font-weight: 700;
   background: rgba(0, 0, 0, 0.2);
   padding: 1px 6px;
   border-radius: 10px;
@@ -6782,7 +6782,7 @@ html:has(body.modal-open) {
 
 .aqi-confirm-tag {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--color-primary);
   margin-bottom: 4px;
@@ -6790,7 +6790,7 @@ html:has(body.modal-open) {
 
 .aqi-confirm-title {
   font-size: 19px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text-main);
   margin: 0 0 10px 0;
   line-height: 1.3;
@@ -6805,14 +6805,14 @@ html:has(body.modal-open) {
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
   margin-bottom: 14px;
 }
 
 .aqi-confirm-question {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.45;
   color: var(--color-text-main);
   margin: 0 0 8px 0;
@@ -6867,7 +6867,7 @@ html:has(body.modal-open) {
   min-width: 120px;
   padding: 9px 18px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .business-feedback-filters {
@@ -6882,7 +6882,7 @@ html:has(body.modal-open) {
   gap: 7px;
   color: var(--color-text-main);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .business-feedback-filters input,
@@ -6947,7 +6947,7 @@ html:has(body.modal-open) {
 .admin-hero .intro-eyebrow {
   color: #bfdbfe;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .12em;
 }
 
@@ -7018,7 +7018,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 5px;
   color: var(--color-primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .admin-modules {
@@ -7128,7 +7128,7 @@ html:has(body.modal-open) {
   display: flex !important;
   align-items: center;
   gap: 10px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hotlines-active input {
@@ -7153,7 +7153,7 @@ html:has(body.modal-open) {
   gap: 5px;
   min-width: min(100%, 320px);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hotlines-list-heading input {
@@ -7196,7 +7196,7 @@ html:has(body.modal-open) {
 
 .hotline-card .hotline-unit {
   color: var(--color-primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hotline-active-tag,
@@ -7205,7 +7205,7 @@ html:has(body.modal-open) {
   padding: 5px 8px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .hotline-active-tag {
@@ -7295,7 +7295,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 8px;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #60a5fa;
@@ -7308,7 +7308,7 @@ html:has(body.modal-open) {
 
 .ops-hero-title {
   font-size: clamp(24px, 3.5vw, 32px);
-  font-weight: 850;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.25;
   margin: 0 0 10px;
@@ -7332,7 +7332,7 @@ html:has(body.modal-open) {
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: var(--radius-full);
   font-size: 12.5px;
-  font-weight: 650;
+  font-weight: 600;
   color: #f1f5f9;
 }
 
@@ -7387,7 +7387,7 @@ html:has(body.modal-open) {
 
 .ops-card-badge {
   font-size: 11.5px;
-  font-weight: 750;
+  font-weight: 600;
   padding: 4px 10px;
   border-radius: var(--radius-full);
   display: inline-flex;
@@ -7401,7 +7401,7 @@ html:has(body.modal-open) {
 
 .ops-card-tag {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-text-muted);
@@ -7411,7 +7411,7 @@ html:has(body.modal-open) {
 
 .ops-card-title {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text-main);
   margin: 0 0 8px;
   line-height: 1.3;
@@ -7437,7 +7437,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 8px;
   font-size: 13.5px;
-  font-weight: 750;
+  font-weight: 600;
   color: var(--color-primary);
   transition: gap 0.2s ease;
 }
@@ -7478,7 +7478,7 @@ html:has(body.modal-open) {
 .ops-sys-text strong {
   display: block;
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 600;
   color: var(--color-text-main);
 }
 
@@ -7542,7 +7542,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: #059669;
@@ -7573,7 +7573,7 @@ html:has(body.modal-open) {
 
 .aqi-header-h1 {
   font-size: 20px;
-  font-weight: 850;
+  font-weight: 700;
   color: var(--color-text-main);
   margin: 0;
   letter-spacing: -0.02em;
@@ -7584,7 +7584,7 @@ html:has(body.modal-open) {
 
 .aqi-qcvn-pill {
   font-size: 11px;
-  font-weight: 750;
+  font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--radius-full);
   background: #f1f5f9;
@@ -7621,7 +7621,7 @@ html:has(body.modal-open) {
   background: #ffffff;
   color: var(--color-text-main);
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -7641,7 +7641,7 @@ html:has(body.modal-open) {
   background: #2563eb;
   color: #ffffff;
   font-size: 12.5px;
-  font-weight: 750;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
   box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
@@ -7691,7 +7691,7 @@ html:has(body.modal-open) {
 
 .aqi-ribbon-label {
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-text-muted);
@@ -7709,7 +7709,7 @@ html:has(body.modal-open) {
 
 .aqi-ribbon-num {
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.1;
   color: var(--color-text-main);
   letter-spacing: -0.02em;
@@ -7717,7 +7717,7 @@ html:has(body.modal-open) {
 
 .aqi-ribbon-tag {
   font-size: 11px;
-  font-weight: 750;
+  font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--radius-full);
 }
@@ -7787,7 +7787,7 @@ html:has(body.modal-open) {
   border: none;
   background: transparent;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: #475569;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -7825,7 +7825,7 @@ html:has(body.modal-open) {
   border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: var(--radius-full);
   font-size: 11.5px;
-  font-weight: 750;
+  font-weight: 600;
   color: #1e293b;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
@@ -7869,7 +7869,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 5px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: #334155;
 }
 
@@ -7913,7 +7913,7 @@ html:has(body.modal-open) {
   background: var(--color-bg-muted);
   color: var(--color-text-secondary);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -7954,7 +7954,7 @@ html:has(body.modal-open) {
 .aqi-badge-code {
   font-size: 10.5px;
   font-family: monospace;
-  font-weight: 800;
+  font-weight: 700;
   padding: 2px 6px;
   background: #0f172a;
   color: #ffffff;
@@ -7963,7 +7963,7 @@ html:has(body.modal-open) {
 
 .aqi-badge-area {
   font-size: 11px;
-  font-weight: 750;
+  font-weight: 600;
   color: #64748b;
   background: var(--color-bg-muted);
   padding: 2px 8px;
@@ -7972,7 +7972,7 @@ html:has(body.modal-open) {
 
 .aqi-insp-name {
   font-size: 21px;
-  font-weight: 850;
+  font-weight: 700;
   color: var(--color-text-main);
   margin: 0;
   line-height: 1.25;
@@ -8018,7 +8018,7 @@ html:has(body.modal-open) {
 
 .aqi-gauge-lbl {
   font-size: 9.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -8027,7 +8027,7 @@ html:has(body.modal-open) {
 
 .aqi-gauge-score {
   font-size: 38px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
   letter-spacing: -0.03em;
   margin: 3px 0 5px;
@@ -8035,7 +8035,7 @@ html:has(body.modal-open) {
 
 .aqi-gauge-pill {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 3px 9px;
   border-radius: var(--radius-full);
   display: inline-flex;
@@ -8075,14 +8075,14 @@ html:has(body.modal-open) {
 
 .aqi-quad-title {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: #334155;
   white-space: nowrap;
 }
 
 .aqi-qcvn-chip {
   font-size: 9.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: #64748b;
   background: #f1f5f9;
   padding: 2px 5px;
@@ -8093,7 +8093,7 @@ html:has(body.modal-open) {
 
 .aqi-quad-val {
   font-size: 14.5px;
-  font-weight: 850;
+  font-weight: 700;
   color: var(--color-text-main);
   margin: 4px 0 5px;
   line-height: 1.1;
@@ -8135,7 +8135,7 @@ html:has(body.modal-open) {
 
 .aqi-foot-metric strong {
   color: var(--color-text-main);
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .aqi-foot-divider {
@@ -8170,7 +8170,7 @@ html:has(body.modal-open) {
   padding: 6px 12px;
   border-radius: var(--radius-md);
   font-size: 11.5px;
-  font-weight: 750;
+  font-weight: 600;
   cursor: pointer;
   border: 1px solid #cbd5e1;
   background: #ffffff;
@@ -8219,7 +8219,7 @@ html:has(body.modal-open) {
 
 .aqi-matrix-heading {
   font-size: 12.5px;
-  font-weight: 850;
+  font-weight: 700;
   color: var(--color-text-main);
   display: inline-flex;
   align-items: center;
@@ -8248,13 +8248,13 @@ html:has(body.modal-open) {
   align-items: center;
   justify-content: space-between;
   font-size: 11px;
-  font-weight: 750;
+  font-weight: 600;
   color: var(--color-text-muted);
 }
 
 .aqi-matrix-card-status {
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .aqi-matrix-card-desc {
@@ -8269,7 +8269,7 @@ html:has(body.modal-open) {
   border: none;
   padding: 6px 0;
   font-size: 11.5px;
-  font-weight: 750;
+  font-weight: 600;
   color: var(--color-primary);
   display: inline-flex;
   align-items: center;
@@ -8368,7 +8368,7 @@ html:has(body.modal-open) {
   border-radius: var(--radius-md);
   color: var(--color-text-secondary);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   transition: all 0.15s ease;
@@ -8383,7 +8383,7 @@ html:has(body.modal-open) {
 .nav-dropdown-item.active {
   background-color: var(--color-primary-light);
   color: var(--color-primary);
-  font-weight: 750;
+  font-weight: 600;
 }
 
 /* ==========================================================================
@@ -8426,7 +8426,7 @@ html:has(body.modal-open) {
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   background: rgba(255, 255, 255, 0.18);
   backdrop-filter: blur(8px);
   color: #f0fdf4;
@@ -8439,7 +8439,7 @@ html:has(body.modal-open) {
 
 .bus-hero h1 {
   font-size: clamp(26px, 3.5vw, 36px);
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: -0.02em;
   margin: 4px 0 10px;
 }
@@ -8465,7 +8465,7 @@ html:has(body.modal-open) {
   padding: 10px 18px;
   border-radius: 12px;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
   background: rgba(255, 255, 255, 0.12);
   border: 1.5px solid rgba(255, 255, 255, 0.4);
@@ -8485,7 +8485,7 @@ html:has(body.modal-open) {
   padding: 10px 18px;
   border-radius: 12px;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: #0f172a;
   background: #ffffff;
   border: none;
@@ -8562,7 +8562,7 @@ html:has(body.modal-open) {
   padding: 1px 7px;
   border-radius: 999px;
   font-size: 11.5px;
-  font-weight: 750;
+  font-weight: 600;
   background: rgba(15, 23, 42, 0.08);
   color: var(--color-text-secondary);
   line-height: 1.35;
@@ -8650,7 +8650,7 @@ html:has(body.modal-open) {
   background: var(--color-bg-card);
   border-bottom: 1px solid var(--color-border);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .map-title-badge {
@@ -8669,7 +8669,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 8px;
   color: var(--color-text-main);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .map-route-indicator .dot {
@@ -8705,7 +8705,7 @@ html:has(body.modal-open) {
   background: transparent;
   padding: 6px 11px;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   border-radius: 8px;
   color: #334155;
   cursor: pointer;
@@ -8743,7 +8743,7 @@ html:has(body.modal-open) {
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -8815,7 +8815,7 @@ html:has(body.modal-open) {
   padding: 6px 12px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   border: 1px solid var(--color-border);
   background: var(--color-bg-main);
   color: var(--color-text-secondary);
@@ -8859,7 +8859,7 @@ html:has(body.modal-open) {
   align-items: center;
   justify-content: center;
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 700;
   color: #ffffff;
   flex-shrink: 0;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
@@ -8870,7 +8870,7 @@ html:has(body.modal-open) {
 .route-title-block h3 {
   margin: 0 0 4px;
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .route-operator {
@@ -8913,7 +8913,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 4px;
   color: var(--color-primary);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 12px;
   text-decoration: none;
 }
@@ -8939,7 +8939,7 @@ html:has(body.modal-open) {
 
 .direction-label span {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
 }
 
@@ -8953,7 +8953,7 @@ html:has(body.modal-open) {
   background: #ffffff;
   color: var(--color-primary);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.15s;
   white-space: nowrap;
@@ -8968,7 +8968,7 @@ html:has(body.modal-open) {
 .route-stops-timeline h4 {
   margin: 0 0 10px;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .stops-scroll-list {
@@ -9009,7 +9009,7 @@ html:has(body.modal-open) {
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   flex-shrink: 0;
   border: 1.5px solid;
 }
@@ -9037,7 +9037,7 @@ html:has(body.modal-open) {
 .routes-catalog-section h4 {
   margin: 16px 0 10px;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .routes-mini-grid {
@@ -9082,7 +9082,7 @@ html:has(body.modal-open) {
   align-items: center;
   justify-content: center;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   flex-shrink: 0;
   box-sizing: border-box;
   white-space: nowrap;
@@ -9112,7 +9112,7 @@ html:has(body.modal-open) {
 .trip-planner-box h3 {
   margin: 0 0 6px;
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .planner-input-group {
@@ -9127,7 +9127,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-secondary);
   margin-bottom: 5px;
 }
@@ -9176,7 +9176,7 @@ html:has(body.modal-open) {
 .btn-search-trip {
   margin-top: 8px;
   padding: 12px;
-  font-weight: 800;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -9186,7 +9186,7 @@ html:has(body.modal-open) {
 .trip-results-section h4 {
   margin: 18px 0 12px;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .trip-empty-state {
@@ -9254,7 +9254,7 @@ html:has(body.modal-open) {
   background: #e0f2fe;
   color: #0369a1;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 3px 8px;
   border-radius: 8px;
   margin-top: 6px;
@@ -9271,7 +9271,7 @@ html:has(body.modal-open) {
   padding: 5px 12px;
   border-radius: 8px;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: #fff;
 }
 
@@ -9288,7 +9288,7 @@ html:has(body.modal-open) {
 
 .rec-route-name {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
   margin-bottom: 12px;
 }
@@ -9355,7 +9355,7 @@ html:has(body.modal-open) {
   color: var(--color-primary);
   border-radius: 10px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -9427,7 +9427,7 @@ html:has(body.modal-open) {
   background: #f8fafc;
   border: none;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: #334155;
   cursor: pointer;
   transition: background-color 0.15s ease;
@@ -9485,7 +9485,7 @@ html:has(body.modal-open) {
   align-items: center;
   justify-content: center;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   color: #64748b;
   flex-shrink: 0;
 }
@@ -9515,7 +9515,7 @@ html:has(body.modal-open) {
 
 .timeline-node-name {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: #1e293b;
   display: flex;
   align-items: center;
@@ -9534,7 +9534,7 @@ html:has(body.modal-open) {
 
 .timeline-badge {
   font-size: 9.5px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 1px 6px;
   border-radius: 4px;
   text-transform: uppercase;
@@ -9605,7 +9605,7 @@ html:has(body.modal-open) {
 .stop-card-top h4 {
   margin: 0 0 2px;
   font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .stop-card-top p {
@@ -9622,7 +9622,7 @@ html:has(body.modal-open) {
 
 .shelter-tag {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 3px 8px;
   border-radius: 6px;
   background: #dcfce7;
@@ -9656,7 +9656,7 @@ html:has(body.modal-open) {
   background: var(--color-primary-light);
   color: var(--color-primary);
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -9680,7 +9680,7 @@ html:has(body.modal-open) {
   align-items: center;
   gap: 6px;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: #0369a1;
   background: #e0f2fe;
   padding: 4px 10px;
@@ -9692,7 +9692,7 @@ html:has(body.modal-open) {
 .audit-highlight-banner h3 {
   margin: 0 0 6px;
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
   color: #0f172a;
   letter-spacing: -0.01em;
 }
@@ -9737,7 +9737,7 @@ html:has(body.modal-open) {
 .audit-metric-card strong {
   display: block;
   font-size: 26px;
-  font-weight: 800;
+  font-weight: 700;
   color: #0f172a;
   margin: 4px 0 2px;
   letter-spacing: -0.02em;
@@ -9769,7 +9769,7 @@ html:has(body.modal-open) {
 .sync-box-header h4 {
   margin: 0 0 4px;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   color: #0f172a;
 }
 
@@ -9795,7 +9795,7 @@ html:has(body.modal-open) {
 .audit-issues-section h4 {
   margin: 0 0 10px;
   font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: #0f172a;
 }
 
@@ -9831,7 +9831,7 @@ html:has(body.modal-open) {
 .issue-item strong {
   display: block;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: #0f172a;
   margin-bottom: 2px;
 }
@@ -9853,7 +9853,7 @@ html:has(body.modal-open) {
 .overpass-query-guidance h4 {
   margin: 0 0 6px;
   font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .overpass-query-guidance p {
@@ -9940,7 +9940,7 @@ html:has(body.modal-open) {
 .modal-header h3 {
   margin: 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   color: #0f172a;
   display: flex;
   align-items: center;
@@ -10051,7 +10051,7 @@ html:has(body.modal-open) {
 .form-label .required,
 .form-group label .required {
   color: #e11d48;
-  font-weight: 700;
+  font-weight: 600;
   margin-left: 2px;
 }
 
@@ -10304,6 +10304,24 @@ textarea.filter-input {
   z-index: 2;
 }
 
+/* Mũi tên hướng nhìn của người dùng (quay bằng transform từ JS) */
+.user-heading-cone {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  margin: -34px 0 0 -10px;
+  transform-origin: 10px 34px;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 20px solid rgba(2, 132, 199, 0.85);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+  z-index: 1;
+}
+
 @keyframes pulse-ring {
   0% {
     transform: scale(0.6);
@@ -10373,7 +10391,7 @@ textarea.filter-input {
 }
 
 .suggestion-title {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13px;
   color: var(--color-text-main);
   white-space: nowrap;
@@ -10391,7 +10409,7 @@ textarea.filter-input {
 
 .suggestion-dist {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: #0284c7;
   background: #e0f2fe;
   padding: 2px 7px;
@@ -10407,7 +10425,7 @@ textarea.filter-input {
   border-radius: 8px;
   background: #f0fdf4;
   color: #166534;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13px;
   cursor: pointer;
   border: 1px dashed #86efac;
@@ -10430,7 +10448,7 @@ textarea.filter-input {
   gap: 6px;
   padding: 6px 12px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--color-text-muted);
@@ -10466,7 +10484,7 @@ textarea.filter-input {
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
   cursor: pointer;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   gap: 3px;
 }
@@ -10507,7 +10525,7 @@ textarea.filter-input {
 .nearby-header-row h4 {
   margin: 0;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -10577,14 +10595,14 @@ textarea.filter-input {
 }
 
 .stop-card-name {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13.5px;
   color: var(--color-text-main);
 }
 
 .stop-card-dist {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: #0369a1;
   background: #e0f2fe;
   padding: 2px 8px;
@@ -10617,7 +10635,7 @@ textarea.filter-input {
   padding: 2px 7px;
   border-radius: 6px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
   border: none;
   cursor: pointer;
@@ -10673,7 +10691,7 @@ textarea.filter-input {
   align-items: center;
   gap: 6px;
   font-size: 13.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: #065f46;
 }
 
@@ -10773,7 +10791,7 @@ textarea.filter-input {
   gap: 6px;
   padding: 7px 14px;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   border-radius: 8px;
   background: #2563eb;
   color: #ffffff;
@@ -10802,7 +10820,7 @@ textarea.filter-input {
 
 .chips-label {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: #64748b;
   text-transform: uppercase;
 }
@@ -10844,7 +10862,7 @@ textarea.filter-input {
   background: #ffffff;
   color: #475569;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -10982,7 +11000,7 @@ textarea.filter-input {
   background: #0284c7;
   border-color: #0284c7;
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
 }
 
@@ -10998,7 +11016,7 @@ textarea.filter-input {
   align-items: center;
   justify-content: center;
   color: #94a3b8;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
   user-select: none;
 }
@@ -11067,7 +11085,7 @@ textarea.filter-input {
 .delete-confirm-title {
   margin: 0 0 6px !important;
   font-size: 17px !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
   color: #0f172a !important;
   letter-spacing: -0.01em;
 }
@@ -12193,7 +12211,7 @@ textarea.filter-input {
 .sidebar-section-title {
   padding: 6px 10px 4px;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
@@ -12261,7 +12279,7 @@ textarea.filter-input {
   background: #ef4444;
   color: #ffffff;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 1px 7px;
   border-radius: 999px;
 }
@@ -12362,7 +12380,7 @@ textarea.filter-input {
 .workspace-page-title {
   margin: 0;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -12379,7 +12397,7 @@ textarea.filter-input {
   background: rgba(16, 185, 129, 0.12);
   color: #059669;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
 }
 
@@ -12452,7 +12470,7 @@ textarea.filter-input {
   align-items: center;
   justify-content: space-between;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
 }
 
@@ -12668,7 +12686,7 @@ textarea.filter-input {
   background: transparent;
   color: var(--color-text-muted);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   cursor: pointer;
@@ -12719,7 +12737,7 @@ textarea.filter-input {
 .oc-hub-title {
   margin: 0 0 4px;
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: #ffffff;
 }
@@ -12819,7 +12837,7 @@ textarea.filter-input {
 
 .oc-pillar-badge {
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--color-bg-muted);
@@ -12829,7 +12847,7 @@ textarea.filter-input {
 .oc-pillar-title {
   margin: 0 0 6px;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
 }
 
@@ -12875,7 +12893,7 @@ textarea.filter-input {
   align-items: center;
   gap: 6px;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-primary);
   text-decoration: none;
 }
@@ -12902,7 +12920,7 @@ textarea.filter-input {
 .oc-directory-title {
   margin: 2px 0 0;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
 }
 
@@ -13007,7 +13025,7 @@ textarea.filter-input {
   gap: 8px;
   margin-bottom: 10px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
 }
 
@@ -13069,7 +13087,7 @@ textarea.filter-input {
 .gm-title {
   margin: 0;
   font-size: 26px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--color-text-main);
 }
@@ -13096,7 +13114,7 @@ textarea.filter-input {
   background: var(--color-bg-surface);
   color: var(--color-text-secondary);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.16s ease;
 }
@@ -13122,7 +13140,7 @@ textarea.filter-input {
 
 .gm-clock strong {
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text-main);
   font-variant-numeric: tabular-nums;
 }
@@ -13214,7 +13232,7 @@ textarea.filter-input {
 .gm-kpi-tag,
 .gm-kpi-status-pill {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 3px 9px;
   border-radius: 999px;
   background: var(--color-bg-muted);
@@ -13223,7 +13241,7 @@ textarea.filter-input {
 
 .gm-kpi-value {
   font-size: 32px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.1;
   color: var(--color-text-main);
   margin-bottom: 4px;
@@ -13288,7 +13306,7 @@ textarea.filter-input {
   background: rgba(15, 23, 42, 0.78);
   color: #ffffff;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   backdrop-filter: blur(8px);
 }
 
@@ -13305,7 +13323,7 @@ textarea.filter-input {
   background: rgba(255, 255, 255, 0.9);
   color: #0f172a;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   box-shadow: var(--shadow-xs);
   transition: transform 0.15s ease, background-color 0.15s ease;
@@ -13331,7 +13349,7 @@ textarea.filter-input {
   border: 2.5px solid #ffffff;
   color: #ffffff;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   display: inline-flex;
@@ -13352,7 +13370,7 @@ textarea.filter-input {
   background: #ea580c;
   color: #ffffff;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
   display: inline-flex;
   align-items: center;
@@ -13394,7 +13412,7 @@ textarea.filter-input {
 .gm-list-head h3 {
   margin: 0;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
   display: flex;
   align-items: center;
@@ -13414,7 +13432,7 @@ textarea.filter-input {
   align-items: center;
   gap: 4px;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-primary);
   text-decoration: none;
   white-space: nowrap;
@@ -13459,7 +13477,7 @@ textarea.filter-input {
 
 .gm-station-info strong {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
   white-space: nowrap;
   overflow: hidden;
@@ -13479,7 +13497,7 @@ textarea.filter-input {
   display: grid;
   place-items: center;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
@@ -13511,7 +13529,7 @@ textarea.filter-input {
 .gm-panel-head h3 {
   margin: 0;
   font-size: 15.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-main);
   display: flex;
   align-items: center;
@@ -14076,4 +14094,243 @@ textarea.filter-input {
 .register-btn:active,
 .gm-filter-btn:active {
   transform: scale(0.97);
+}
+/* ==========================================================================
+   UI polish — chữ nhẹ hơn, khoảng thở rộng hơn, chuyển động mượt hơn
+   ========================================================================== */
+h1, h2, h3, h4 {
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+}
+
+.bus-hero h1,
+.gm-title {
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+
+.bus-hero h1 {
+  font-size: clamp(24px, 2.8vw, 32px);
+  line-height: 1.2;
+}
+
+.bus-hero {
+  padding: 28px 34px;
+  box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.28);
+}
+
+.bus-hero p {
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+/* Thẻ & bảng: viền mảnh, bóng nhẹ */
+.map-canvas-container,
+.card,
+.stat-card {
+  border-color: #e8edf3;
+}
+
+/* Chuyển động mượt cho mọi thành phần tương tác */
+button,
+a,
+input,
+select,
+textarea,
+[role='button'] {
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease,
+    box-shadow 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
+}
+
+button:not(:disabled):active,
+[role='button']:active {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Focus rõ ràng cho bàn phím, không viền thô khi bấm chuột */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+/* Thanh cuộn mảnh */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+::selection {
+  background: rgba(37, 99, 235, 0.18);
+}
+
+/* Trang vào mượt */
+main {
+  animation: oc-fade-in 0.28s ease-out;
+}
+
+@keyframes oc-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Làm phẳng giao diện: bỏ gradient, quầng sáng và bóng màu của banner trang
+   ========================================================================== */
+.workspace-live-pill {
+  display: none;
+}
+
+.bus-hero {
+  background: var(--color-bg-card) !important;
+  color: var(--color-text-main) !important;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  box-shadow: none !important;
+  padding: 22px 26px;
+  margin: 18px auto 18px;
+  overflow: visible !important;
+}
+
+/* quầng sáng mờ trang trí */
+.bus-hero > div[style*='blur'],
+.bus-hero > div[style*='radial-gradient'] {
+  display: none !important;
+}
+
+.bus-hero h1 {
+  color: var(--color-text-main) !important;
+  font-size: clamp(22px, 2.4vw, 28px);
+  margin: 2px 0 6px;
+}
+
+.bus-hero p {
+  color: var(--color-text-secondary) !important;
+  opacity: 1;
+  font-size: 14px;
+  max-width: 62ch;
+}
+
+/* nhãn nhỏ phía trên tiêu đề: chữ mờ đơn giản thay vì viên thuốc nhiều màu */
+.bus-hero .badge-pill-light,
+.bus-hero .badge-pill-light.osm-badge {
+  background: transparent !important;
+  color: var(--color-text-muted) !important;
+  border: none !important;
+  padding: 0 !important;
+  font-size: 12px;
+  font-weight: 500;
+  backdrop-filter: none;
+}
+
+.bus-hero .badge-pill-light + .badge-pill-light::before {
+  content: '·';
+  margin-right: 8px;
+}
+
+.bus-hero-actions .btn {
+  box-shadow: none !important;
+}
+
+.bus-hero-actions .btn-primary-contrast {
+  background: var(--color-bg-card);
+  color: var(--color-text-main);
+  border: 1px solid var(--color-border-hover);
+}
+
+.bus-hero-actions .btn-primary-contrast:hover {
+  background: var(--color-bg-muted);
+}
+
+/* thông báo chế độ công cộng: nền trung tính thay vì gradient xanh */
+.public-mode-banner {
+  background: var(--color-bg-muted);
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+/* Thẻ chỉ số: bỏ biểu tượng chìm trang trí cho gọn */
+.gm-kpi-watermark {
+  display: none !important;
+}
+
+.gm-kpi-card {
+  box-shadow: none;
+}
+
+.gm-kpi-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+/* Marker vị trí của bạn: quầng tĩnh thay vì nhấp nháy liên tục */
+.user-pulse-ring {
+  animation: none !important;
+  width: 40px;
+  height: 40px;
+  background: rgba(2, 132, 199, 0.16);
+  box-shadow: none;
+  border: 1px solid rgba(2, 132, 199, 0.28);
+}
+
+.user-heading-cone.unknown {
+  opacity: 0.45;
+}
+
+/* Vị trí của bạn: chấm lớn, viền trắng dày để nổi trên bản đồ 3D */
+.user-current-location-marker {
+  width: 30px;
+  height: 30px;
+  z-index: 80;
+}
+
+.user-center-dot {
+  width: 20px;
+  height: 20px;
+  background: #1d6fe0;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.4);
+}
+
+.user-pulse-ring {
+  width: 64px;
+  height: 64px;
+  background: rgba(29, 111, 224, 0.14);
+  border: 1px solid rgba(29, 111, 224, 0.3);
+}
+
+.user-heading-cone {
+  margin: -40px 0 0 -11px;
+  transform-origin: 11px 40px;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-bottom: 24px solid rgba(29, 111, 224, 0.9);
 }

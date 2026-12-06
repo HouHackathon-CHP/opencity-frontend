@@ -580,7 +580,7 @@ export function CatalogPage() {
           showHover(
             e.lngLat,
             `<div style="font-family:inherit;font-size:12px;line-height:1.35;">
-              <div style="font-weight:700;color:#0f172a;">${escapeHtml(shortStationName(String(p.name || ''), 28))}</div>
+              <div style="font-weight:600;color:#0f172a;">${escapeHtml(shortStationName(String(p.name || ''), 28))}</div>
               <div style="color:${escapeHtml(String(p.textColor || '#475569'))};font-weight:600;">
                 VN-AQI ${p.aqi !== '' && p.aqi !== undefined ? p.aqi : '—'} • ${escapeHtml(String(p.level || ''))}
               </div>
@@ -599,8 +599,8 @@ export function CatalogPage() {
           openPopup(
             [e.lngLat.lng, e.lngLat.lat],
             `<div style="font-family:inherit;font-size:12.5px;line-height:1.45;">
-              <div style="font-size:11px;font-weight:700;color:${escapeHtml(String(p.textColor || '#0f172a'))};margin-bottom:2px;">Vùng quan trắc AQI • ${escapeHtml(String(p.level || ''))}</div>
-              <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">${escapeHtml(String(p.name || ''))}</div>
+              <div style="font-size:11px;font-weight:600;color:${escapeHtml(String(p.textColor || '#0f172a'))};margin-bottom:2px;">Vùng quan trắc AQI • ${escapeHtml(String(p.level || ''))}</div>
+              <div style="font-weight:600;color:#0f172a;margin-bottom:4px;">${escapeHtml(String(p.name || ''))}</div>
               <div style="color:#475569;margin-bottom:6px;">VN-AQI: <strong>${p.aqi !== null && p.aqi !== undefined && p.aqi !== '' ? p.aqi : 'Chưa có'}</strong></div>
               <a href="/air-quality" style="color:#2563eb;font-weight:600;text-decoration:none;">Xem biểu đồ AQI →</a>
             </div>`,
@@ -709,8 +709,8 @@ export function CatalogPage() {
             showHover(
               e.lngLat,
               `<div style="font-family:inherit;font-size:12px;line-height:1.35;">
-                <div style="font-size:11px;font-weight:700;color:${cfg.color};">${escapeHtml(cfg.label)}</div>
-                <div style="font-weight:700;color:#0f172a;">${escapeHtml(String(p.name || 'Địa điểm'))}</div>
+                <div style="font-size:11px;font-weight:600;color:${cfg.color};">${escapeHtml(cfg.label)}</div>
+                <div style="font-weight:600;color:#0f172a;">${escapeHtml(String(p.name || 'Địa điểm'))}</div>
               </div>`,
             );
           });
@@ -740,8 +740,8 @@ export function CatalogPage() {
             openPopup(
               coords,
               `<div style="font-family:inherit;font-size:12.5px;line-height:1.45;">
-                <div style="font-size:11px;font-weight:700;color:${cfg.color};margin-bottom:2px;">${escapeHtml(cfg.label)}</div>
-                <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">${escapeHtml(String(props.name || 'Địa điểm'))}</div>
+                <div style="font-size:11px;font-weight:600;color:${cfg.color};margin-bottom:2px;">${escapeHtml(cfg.label)}</div>
+                <div style="font-weight:600;color:#0f172a;margin-bottom:4px;">${escapeHtml(String(props.name || 'Địa điểm'))}</div>
                 ${props.address ? `<div style="color:#475569;margin-bottom:6px;">${escapeHtml(String(props.address))}</div>` : ''}
                 <a href="${cfg.route}" style="color:#2563eb;font-weight:600;text-decoration:none;">Xem chi tiết →</a>
               </div>`,
@@ -779,7 +779,7 @@ export function CatalogPage() {
           showHover(
             e.lngLat,
             `<div style="font-family:inherit;font-size:12px;line-height:1.35;">
-              <div style="font-weight:700;color:#1e40af;">${escapeHtml(String(title))}</div>
+              <div style="font-weight:600;color:#1e40af;">${escapeHtml(String(title))}</div>
               ${meta ? `<div style="color:#475569;">${escapeHtml(meta)}</div>` : ''}
             </div>`,
           );
@@ -817,8 +817,8 @@ export function CatalogPage() {
           openPopup(
             [e.lngLat.lng, e.lngLat.lat],
             `<div style="font-family:inherit;font-size:12.5px;line-height:1.45;">
-              <div style="font-size:11px;font-weight:700;color:#2563eb;margin-bottom:2px;">Ranh giới Hành chính</div>
-              <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">${escapeHtml(String(title))}</div>
+              <div style="font-size:11px;font-weight:600;color:#2563eb;margin-bottom:2px;">Ranh giới Hành chính</div>
+              <div style="font-weight:600;color:#0f172a;margin-bottom:4px;">${escapeHtml(String(title))}</div>
               ${meta ? `<div style="color:#475569;margin-bottom:6px;">${escapeHtml(meta)}</div>` : ''}
               <a href="/ward-map" style="color:#2563eb;font-weight:600;text-decoration:none;">Mở bản đồ 126 Xã/Phường →</a>
             </div>`,
@@ -976,8 +976,8 @@ export function CatalogPage() {
             .setLngLat([st.longitude, st.latitude])
             .setHTML(
               `<div style="font-family:inherit;font-size:12.5px;line-height:1.45;">
-                <div style="font-size:11px;font-weight:700;color:${tone.text};margin-bottom:2px;">Trạm quan trắc AQI • ${escapeHtml(tone.level)}</div>
-                <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">${escapeHtml(st.station_name)}</div>
+                <div style="font-size:11px;font-weight:600;color:${tone.text};margin-bottom:2px;">Trạm quan trắc AQI • ${escapeHtml(tone.level)}</div>
+                <div style="font-weight:600;color:#0f172a;margin-bottom:4px;">${escapeHtml(st.station_name)}</div>
                 <div style="color:#475569;margin-bottom:6px;">
                   VN-AQI: <strong>${st.aqi !== null ? Math.round(st.aqi) : 'Chưa có'}</strong>
                   ${st.pm25 !== null ? ` • PM2.5: <strong>${st.pm25}</strong>` : ''}
@@ -1010,8 +1010,8 @@ export function CatalogPage() {
             .setLngLat([rep.longitude!, rep.latitude!])
             .setHTML(
               `<div style="font-family:inherit;font-size:12.5px;line-height:1.45;">
-                <div style="font-size:11px;font-weight:700;color:#ea580c;margin-bottom:2px;">Điểm nóng phản ánh</div>
-                <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">${escapeHtml(rep.title)}</div>
+                <div style="font-size:11px;font-weight:600;color:#ea580c;margin-bottom:2px;">Điểm nóng phản ánh</div>
+                <div style="font-weight:600;color:#0f172a;margin-bottom:4px;">${escapeHtml(rep.title)}</div>
                 ${rep.address ? `<div style="color:#475569;margin-bottom:6px;">${escapeHtml(rep.address)}</div>` : ''}
                 <a href="/reports/map" style="color:#2563eb;font-weight:600;text-decoration:none;">Mở bản đồ phản ánh →</a>
               </div>`,

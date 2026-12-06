@@ -35,7 +35,7 @@ import {
   X,
 } from 'lucide-react';
 import * as maplibregl from 'maplibre-gl';
-import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useSearchParams } from 'react-router-dom';
@@ -53,6 +53,8 @@ import {
   type FacilityInput,
   type FacilitySummary,
 } from '../lib/api';
+import { DirectionsPanel } from '../components/DirectionsPanel';
+import { useLiveUser } from '../lib/useLiveUser';
 
 const POSITRON_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 const ITEMS_PER_PAGE = 10;
@@ -245,7 +247,6 @@ export function HealthcarePage() {
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const userMarkerRef = useRef<Marker | null>(null);
   const hoverPopupRef = useRef<maplibregl.Popup | null>(null);
 
   const facilitiesRef = useRef<FacilitySummary[]>([]);
@@ -728,9 +729,9 @@ export function HealthcarePage() {
           .setLngLat(coords)
           .setHTML(
             `<div style="font-family: inherit; font-size: 12px; padding: 3px 6px; max-width: 240px;">
-              <div style="font-weight: 750; color: ${meta.color}; margin-bottom: 2px;">${p.name || ''}</div>
+              <div style="font-weight: 600; color: ${meta.color}; margin-bottom: 2px;">${p.name || ''}</div>
               <div style="font-size: 11px; color: #64748b; margin-bottom: 2px;">${meta.label} • ${p.district || ''}</div>
-              ${p.emergency_phone ? `<div style="font-size: 11px; color: #dc2626; font-weight: 700;">🚨 Cấp cứu: ${p.emergency_phone}</div>` : ''}
+              ${p.emergency_phone ? `<div style="font-size: 11px; color: #dc2626; font-weight: 600;">🚨 Cấp cứu: ${p.emergency_phone}</div>` : ''}
               ${p.level ? `<div style="font-size: 10.5px; color: #475569;">⭐ ${p.level}</div>` : ''}
             </div>`
           )
@@ -764,24 +765,7 @@ export function HealthcarePage() {
     syncMapSource(facilities, selectedId);
   }, [facilities, selectedId, syncMapSource]);
 
-  useEffect(() => {
-    if (!mapRef.current || !userLocation) return;
-    if (!userMarkerRef.current) {
-      const el = document.createElement('div');
-      el.className = 'user-gps-marker';
-      el.style.width = '18px';
-      el.style.height = '18px';
-      el.style.borderRadius = '50%';
-      el.style.backgroundColor = '#2563eb';
-      el.style.border = '3px solid #ffffff';
-      el.style.boxShadow = '0 0 12px rgba(37, 99, 235, 0.7)';
-      userMarkerRef.current = new maplibregl.Marker({ element: el })
-        .setLngLat([userLocation.lng, userLocation.lat])
-        .addTo(mapRef.current);
-    } else {
-      userMarkerRef.current.setLngLat([userLocation.lng, userLocation.lat]);
-    }
-  }, [userLocation]);
+  useLiveUser(mapRef, userLocation, setUserLocation);
 
   const healthcareTabs = [
     { key: 'all', label: 'Tất cả Y tế', icon: HeartPulse, color: '#e11d48', bg: '#fff1f2' },
@@ -930,7 +914,7 @@ export function HealthcarePage() {
                     ? {
                       color: tab.color,
                       borderBottomColor: tab.color,
-                      fontWeight: 750,
+                      fontWeight: 600,
                       textShadow: `0 0 10px ${tab.color}33`,
                     }
                     : {}),
@@ -962,7 +946,7 @@ export function HealthcarePage() {
             style={{
               padding: '6px 12px',
               fontSize: '12.5px',
-              fontWeight: 750,
+              fontWeight: 600,
               borderRadius: '8px',
               border: emergencyOnly ? '1.5px solid #dc2626' : '1px solid #fecaca',
               background: emergencyOnly ? '#fee2e2' : '#fff5f5',
@@ -1017,7 +1001,7 @@ export function HealthcarePage() {
 
               {districts.length > 0 && (
                 <div className="filter-district-row">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 700, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 600, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
                     <MapPin size={15} style={{ color: '#be123c', flexShrink: 0 }} />
                     <span>Khu vực:</span>
                   </div>
@@ -1066,7 +1050,7 @@ export function HealthcarePage() {
                         border: '1px solid ' + (isKwActive ? '#be123c' : 'var(--color-border)'),
                         borderRadius: 8,
                         cursor: 'pointer',
-                        fontWeight: 650,
+                        fontWeight: 600,
                         boxShadow: isKwActive ? '0 2px 10px rgba(190, 18, 60, 0.4)' : 'none',
                         transition: 'all 0.15s ease',
                       }}
@@ -1135,7 +1119,7 @@ export function HealthcarePage() {
                         </div>
 
                         {item.distance_km !== undefined && item.distance_km !== null && (
-                          <span style={{ fontSize: 11, fontWeight: 700, color: '#2563eb', display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
+                          <span style={{ fontSize: 11, fontWeight: 600, color: '#2563eb', display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
                             <Navigation size={11} />
                             <span>{item.distance_km} km</span>
                           </span>
@@ -1181,7 +1165,7 @@ export function HealthcarePage() {
                           </span>
                         )}
                         {item.emergency_phone && (
-                          <span style={{ fontSize: 11, fontWeight: 700, color: '#dc2626', background: '#fee2e2', padding: '2px 6px', borderRadius: 4, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                          <span style={{ fontSize: 11, fontWeight: 600, color: '#dc2626', background: '#fee2e2', padding: '2px 6px', borderRadius: 4, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                             <Siren size={11} /> Cấp cứu: {item.emergency_phone}
                           </span>
                         )}
@@ -1244,7 +1228,7 @@ export function HealthcarePage() {
                       marginLeft: 6,
                       padding: '3px 10px',
                       fontSize: '11px',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       background: '#e0f2fe',
                       color: '#0369a1',
                       border: '1px solid #bae6fd',
@@ -1376,7 +1360,7 @@ export function HealthcarePage() {
                         padding: '2px 8px',
                         borderRadius: 4,
                         fontSize: 11,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         background: CATEGORIES[selectedFacility.category]?.bg || '#fff1f2',
                         color: CATEGORIES[selectedFacility.category]?.color || '#e11d48',
                       }}
@@ -1397,13 +1381,13 @@ export function HealthcarePage() {
                     )}
 
                     {selectedFacility.distance_km !== undefined && selectedFacility.distance_km !== null && (
-                      <span style={{ fontSize: 11, color: '#2563eb', fontWeight: 700, marginLeft: 'auto', paddingRight: 24 }}>
+                      <span style={{ fontSize: 11, color: '#2563eb', fontWeight: 600, marginLeft: 'auto', paddingRight: 24 }}>
                         Cách bạn {selectedFacility.distance_km} km
                       </span>
                     )}
                   </div>
 
-                  <h3 style={{ fontSize: 17, fontWeight: 800, color: 'var(--color-text-main, #0f172a)', margin: '0 0 4px 0' }}>
+                  <h3 style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-text-main, #0f172a)', margin: '0 0 4px 0' }}>
                     {selectedFacility.name}
                   </h3>
 
@@ -1420,7 +1404,7 @@ export function HealthcarePage() {
                         href={`tel:${selectedFacility.emergency_phone}`}
                         style={{
                           color: '#dc2626',
-                          fontWeight: 750,
+                          fontWeight: 600,
                           textDecoration: 'none',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -1439,7 +1423,7 @@ export function HealthcarePage() {
                         href={`tel:${selectedFacility.phone}`}
                         style={{
                           color: '#0284c7',
-                          fontWeight: 650,
+                          fontWeight: 600,
                           textDecoration: 'none',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -1452,27 +1436,13 @@ export function HealthcarePage() {
                   </div>
 
                   {/* Actions */}
-                  <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-                    <a
-                      href={`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=;${selectedFacility.latitude},${selectedFacility.longitude}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn btn-primary"
-                      style={{
-                        flex: 1,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 6,
-                        fontSize: 12.5,
-                        padding: '8px 12px',
-                        textDecoration: 'none',
-                        background: '#be123c',
-                        borderColor: '#fb7185',
-                      }}
-                    >
-                      <Navigation size={14} /> Chỉ đường (Bản đồ OSM)
-                    </a>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+                    <DirectionsPanel
+                      key={selectedFacility.id}
+                      mapRef={mapRef}
+                      userLocation={userLocation}
+                      destination={{ lat: selectedFacility.latitude, lng: selectedFacility.longitude, name: selectedFacility.name }}
+                    />
 
                     {selectedFacility.phone && (
                       <a
@@ -1521,7 +1491,7 @@ export function HealthcarePage() {
                 >
                   <Hospital size={20} />
                 </div>
-                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#0f172a' }}>
+                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#0f172a' }}>
                   {editingItem ? `Chỉnh sửa: ${editingItem.name}` : 'Thêm cơ sở y tế mới'}
                 </h3>
               </div>

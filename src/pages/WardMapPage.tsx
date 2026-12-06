@@ -459,14 +459,14 @@ export function WardMapPage() {
             .setHTML(`
               <div style="padding: 2px 4px; min-width: 140px; font-family: inherit;">
                 <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
-                  <span style="font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: ${badgeBg}; color: ${badgeColor}; border: 1px solid ${badgeBorder};">
+                  <span style="font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: ${badgeBg}; color: ${badgeColor}; border: 1px solid ${badgeBorder};">
                     ${type}
                   </span>
                   <span style="font-size: 11px; font-weight: 600; color: #475569;">
                     ${district}
                   </span>
                 </div>
-                <div style="font-size: 13.5px; font-weight: 750; color: #0f172a; line-height: 1.3;">
+                <div style="font-size: 13.5px; font-weight: 600; color: #0f172a; line-height: 1.3;">
                   ${fullName}
                 </div>
                 ${areaKm2 || population ? `
@@ -801,7 +801,7 @@ export function WardMapPage() {
                     ? {
                         color: t.color,
                         borderBottomColor: t.color,
-                        fontWeight: 750,
+                        fontWeight: 600,
                       }
                     : {}),
                 }}
@@ -909,7 +909,7 @@ export function WardMapPage() {
                         border: '1px solid ' + (isActive ? '#4f46e5' : 'var(--color-border)'),
                         borderRadius: 8,
                         cursor: 'pointer',
-                        fontWeight: 650,
+                        fontWeight: 600,
                         boxShadow: isActive ? '0 2px 10px rgba(79, 70, 229, 0.4)' : 'none',
                         transition: 'all 0.15s ease',
                       }}
@@ -939,7 +939,7 @@ export function WardMapPage() {
                   width: '100%',
                   padding: '9px 14px',
                   fontSize: 12.5,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   borderRadius: 10,
                   background: '#eef2ff',
                   color: '#4338ca',
@@ -977,7 +977,7 @@ export function WardMapPage() {
                   }}
                 >
                   <MapIcon size={32} style={{ margin: '0 auto 8px', color: 'var(--color-border-hover)' }} />
-                  <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--color-text-primary)' }}>
+                  <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-text-primary)' }}>
                     Không tìm thấy xã/phường phù hợp
                   </div>
                   <div style={{ fontSize: 12.5, marginTop: 4 }}>
@@ -1027,7 +1027,7 @@ export function WardMapPage() {
                                 fontSize: 11,
                                 padding: '2px 8px',
                                 borderRadius: 6,
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 background: badgeBg,
                                 color: badgeColor,
                                 border: `1px solid ${badgeBorder}`,
@@ -1059,7 +1059,7 @@ export function WardMapPage() {
                             className="bus-card-title"
                             style={{
                               fontSize: 16,
-                              fontWeight: 750,
+                              fontWeight: 600,
                               color: 'var(--color-text-primary)',
                               marginTop: 4,
                             }}
@@ -1075,7 +1075,7 @@ export function WardMapPage() {
                               style={{
                                 padding: '3px 8px',
                                 fontSize: 11,
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 borderRadius: 6,
                                 cursor: 'pointer',
                                 display: 'inline-flex',
@@ -1147,11 +1147,11 @@ export function WardMapPage() {
                       >
                         <div>
                           <span style={{ color: 'var(--color-text-muted, #64748b)', display: 'block', fontSize: 10, fontWeight: 600 }}>Diện tích</span>
-                          <span style={{ fontWeight: 750, color: 'var(--color-text-main, #0f172a)' }}>{w.area_km2} km²</span>
+                          <span style={{ fontWeight: 600, color: 'var(--color-text-main, #0f172a)' }}>{w.area_km2} km²</span>
                         </div>
                         <div>
                           <span style={{ color: 'var(--color-text-muted, #64748b)', display: 'block', fontSize: 10, fontWeight: 600 }}>Dân số ước tính</span>
-                          <span style={{ fontWeight: 750, color: 'var(--color-text-main, #0f172a)' }}>
+                          <span style={{ fontWeight: 600, color: 'var(--color-text-main, #0f172a)' }}>
                             {w.population > 0 ? w.population.toLocaleString('vi-VN') : '—'}
                           </span>
                         </div>
@@ -1160,7 +1160,7 @@ export function WardMapPage() {
                           <a
                             href={`tel:${w.phone}`}
                             onClick={(e) => e.stopPropagation()}
-                            style={{ fontWeight: 750, color: '#4f46e5', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 3 }}
+                            style={{ fontWeight: 600, color: '#4f46e5', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 3 }}
                           >
                             <Phone size={11} />
                             <span>{w.phone || '1022'}</span>
@@ -1199,7 +1199,7 @@ export function WardMapPage() {
               {selectedWardDetail ? (
                 <div className="map-route-indicator" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   <span className="dot" style={{ backgroundColor: '#ea580c' }} />
-                  <span style={{ fontWeight: 700, color: '#0f172a' }}>
+                  <span style={{ fontWeight: 600, color: '#0f172a' }}>
                     {selectedWardDetail.full_name} ({selectedWardDetail.district})
                   </span>
                   <button
@@ -1209,7 +1209,7 @@ export function WardMapPage() {
                       marginLeft: 6,
                       padding: '4px 10px',
                       fontSize: '11px',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       background: '#fee2e2',
                       color: '#b91c1c',
                       border: '1px solid #fca5a5',
@@ -1232,7 +1232,7 @@ export function WardMapPage() {
                         marginLeft: 4,
                         padding: '4px 10px',
                         fontSize: '11px',
-                        fontWeight: 700,
+                        fontWeight: 600,
                         background: '#fef3c7',
                         color: '#b45309',
                         border: '1px solid #fde68a',
@@ -1257,7 +1257,7 @@ export function WardMapPage() {
                       marginLeft: 'auto',
                       padding: '3px 8px',
                       fontSize: 11,
-                      fontWeight: 650,
+                      fontWeight: 600,
                       borderRadius: 6,
                       background: '#f1f5f9',
                       color: '#475569',
@@ -1287,7 +1287,7 @@ export function WardMapPage() {
                       display: 'none',
                       padding: '3px 8px',
                       fontSize: 11,
-                      fontWeight: 650,
+                      fontWeight: 600,
                       borderRadius: 6,
                       background: '#f1f5f9',
                       color: '#475569',
@@ -1326,12 +1326,12 @@ export function WardMapPage() {
                   alignItems: 'center',
                   gap: 12,
                   fontSize: 11.5,
-                  fontWeight: 650,
+                  fontWeight: 600,
                   color: '#334155',
                   pointerEvents: 'auto',
                 }}
               >
-                <span style={{ fontSize: 10.5, color: '#6366f1', fontWeight: 750, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <span style={{ fontSize: 10.5, color: '#6366f1', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   Chú thích:
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
@@ -1417,7 +1417,7 @@ export function WardMapPage() {
                         <span
                           style={{
                             fontSize: 10.5,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             padding: '2px 8px',
                             borderRadius: 6,
                             background: '#eef2ff',
@@ -1431,7 +1431,7 @@ export function WardMapPage() {
                           {selectedWardDetail.district}
                         </span>
                       </div>
-                      <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--color-text-main, #0f172a)', marginTop: 4 }}>
+                      <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-text-main, #0f172a)', marginTop: 4 }}>
                         {selectedWardDetail.full_name}
                       </div>
                       <div style={{ fontSize: 12, color: 'var(--color-text-muted, #64748b)', display: 'flex', alignItems: 'center', gap: 4, marginTop: 4 }}>
@@ -1478,7 +1478,7 @@ export function WardMapPage() {
                           alignItems: 'center',
                           gap: 4,
                           fontSize: 11.5,
-                          fontWeight: 650,
+                          fontWeight: 600,
                         }}
                         title="Hủy chọn xã/phường này"
                       >
@@ -1503,23 +1503,23 @@ export function WardMapPage() {
                   >
                     <div>
                       <span style={{ fontSize: 10, color: 'var(--color-text-muted, #94a3b8)', display: 'block' }}>Diện tích</span>
-                      <span style={{ fontWeight: 750, color: 'var(--color-text-main, #1e293b)' }}>{selectedWardDetail.area_km2} km²</span>
+                      <span style={{ fontWeight: 600, color: 'var(--color-text-main, #1e293b)' }}>{selectedWardDetail.area_km2} km²</span>
                     </div>
                     <div>
                       <span style={{ fontSize: 10, color: 'var(--color-text-muted, #94a3b8)', display: 'block' }}>Dân số</span>
-                      <span style={{ fontWeight: 750, color: 'var(--color-text-main, #1e293b)' }}>
+                      <span style={{ fontWeight: 600, color: 'var(--color-text-main, #1e293b)' }}>
                         {selectedWardDetail.population.toLocaleString('vi-VN')}
                       </span>
                     </div>
                     <div>
                       <span style={{ fontSize: 10, color: 'var(--color-text-muted, #94a3b8)', display: 'block' }}>Mã bưu điện</span>
-                      <span style={{ fontWeight: 750, color: 'var(--color-text-main, #1e293b)' }}>{selectedWardDetail.postal_code || '10000'}</span>
+                      <span style={{ fontWeight: 600, color: 'var(--color-text-main, #1e293b)' }}>{selectedWardDetail.postal_code || '10000'}</span>
                     </div>
                   </div>
 
                   {/* Public Services list */}
                   <div style={{ marginTop: 8 }}>
-                    <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--color-text-secondary, #334155)', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
+                    <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--color-text-secondary, #334155)', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
                       <FileText size={12} color="#4f46e5" />
                       <span>Thủ tục hành chính công trực tuyến:</span>
                     </div>
@@ -1543,7 +1543,7 @@ export function WardMapPage() {
                           padding: '7px 11px',
                           borderRadius: 8,
                           fontSize: 11.5,
-                          fontWeight: 700,
+                          fontWeight: 600,
                           background: '#fef3c7',
                           color: '#b45309',
                           border: '1px solid #fde68a',
@@ -1569,7 +1569,7 @@ export function WardMapPage() {
                         padding: '7px 10px',
                         borderRadius: 8,
                         fontSize: 11.5,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         textDecoration: 'none',
                         background: '#f1f5f9',
                         color: '#334155',
@@ -1591,7 +1591,7 @@ export function WardMapPage() {
                         padding: '7px 10px',
                         borderRadius: 8,
                         fontSize: 11.5,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         background: '#4f46e5',
                         color: '#ffffff',
                         border: 'none',
@@ -1672,7 +1672,7 @@ export function WardMapPage() {
                   <Pencil size={18} />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 750, color: '#0f172a' }}>
+                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#0f172a' }}>
                     Cập nhật thông tin UBND {editingWard.full_name}
                   </h3>
                   <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
@@ -1702,7 +1702,7 @@ export function WardMapPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {/* Office Address */}
                 <div>
-                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: '#334155', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
                     Địa chỉ Trụ sở UBND <span style={{ color: '#ef4444' }}>*</span>
                   </label>
                   <input
@@ -1719,7 +1719,7 @@ export function WardMapPage() {
                 {/* Hotline & Population (responsive cols) */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: '#334155', marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
                       Đường dây nóng (Hotline) <span style={{ color: '#ef4444' }}>*</span>
                     </label>
                     <input
@@ -1734,7 +1734,7 @@ export function WardMapPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: '#334155', marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
                       Dân số ước tính (người)
                     </label>
                     <input
@@ -1751,7 +1751,7 @@ export function WardMapPage() {
 
                 {/* Office Hours */}
                 <div>
-                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: '#334155', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
                     Giờ tiếp nhận hồ sơ / Thời gian làm việc
                   </label>
                   <input
@@ -1766,7 +1766,7 @@ export function WardMapPage() {
 
                 {/* Public Services List (Textarea) */}
                 <div>
-                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#334155', marginBottom: 4 }}>
                     Thủ tục hành chính công trực tuyến (Mỗi dòng một thủ tục)
                   </label>
                   <div style={{ fontSize: 11, color: '#64748b', marginBottom: 6 }}>
@@ -1803,7 +1803,7 @@ export function WardMapPage() {
                     padding: '8px 16px',
                     borderRadius: 8,
                     fontSize: 13,
-                    fontWeight: 650,
+                    fontWeight: 600,
                     background: '#f1f5f9',
                     color: '#475569',
                     border: '1px solid #cbd5e1',
@@ -1820,7 +1820,7 @@ export function WardMapPage() {
                     padding: '8px 18px',
                     borderRadius: 8,
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     background: '#4f46e5',
                     color: '#ffffff',
                     border: 'none',

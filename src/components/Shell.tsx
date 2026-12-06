@@ -591,7 +591,7 @@ export function Shell() {
                               <div className="workspace-notif-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
                                 <span>{item.title}</span>
                                 {item.report_id && (
-                                  <span style={{ fontSize: '11px', fontWeight: 700, color: '#2563eb', background: '#eff6ff', padding: '1px 6px', borderRadius: 5, flexShrink: 0 }}>
+                                  <span style={{ fontSize: '11px', fontWeight: 600, color: '#2563eb', background: '#eff6ff', padding: '1px 6px', borderRadius: 5, flexShrink: 0 }}>
                                     #{item.report_id.slice(0, 8).toUpperCase()}
                                   </span>
                                 )}

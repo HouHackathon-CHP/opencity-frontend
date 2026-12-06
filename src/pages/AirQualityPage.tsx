@@ -880,7 +880,7 @@ export function AirQualityPage() {
                   background: '#dc2626',
                   color: '#ffffff',
                   fontSize: '11px',
-                  fontWeight: 800,
+                  fontWeight: 700,
                   padding: '3px 8px',
                   borderRadius: '6px',
                   display: 'inline-flex',
@@ -901,7 +901,7 @@ export function AirQualityPage() {
               to="/bulletins"
               style={{
                 fontSize: '12px',
-                fontWeight: 700,
+                fontWeight: 600,
                 color: '#b91c1c',
                 textDecoration: 'none',
                 display: 'inline-flex',
@@ -945,7 +945,7 @@ export function AirQualityPage() {
             style={{
               padding: '5px 10px',
               fontSize: '11.5px',
-              fontWeight: 700,
+              fontWeight: 600,
               display: 'inline-flex',
               alignItems: 'center',
               gap: '5px',
@@ -1179,7 +1179,7 @@ export function AirQualityPage() {
           <div ref={mapElement} className="aqi-modern-map-canvas" />
 
           <div className="aqi-map-floating-legend">
-            <span style={{ fontSize: '11px', fontWeight: 800, color: '#0f172a' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: '#0f172a' }}>
               Thang AQI (US EPA):
             </span>
             <div className="aqi-legend-scale">
@@ -1369,7 +1369,7 @@ export function AirQualityPage() {
 
               {operator && (
                 <div className="aqi-op-toolbar-modern">
-                  <span style={{ fontSize: '11px', fontWeight: 800, color: '#475569', textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 700, color: '#475569', textTransform: 'uppercase' }}>
                     Tác nghiệp:
                   </span>
                   <div className="aqi-op-group">
@@ -1567,7 +1567,7 @@ export function AirQualityPage() {
               <div className="modal-icon-badge tone-blue">
                 <Wind size={28} />
               </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 800, margin: '0 0 6px' }}>Thêm Trạm Quan Trắc Mới</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 6px' }}>Thêm Trạm Quan Trắc Mới</h3>
               <p style={{ fontSize: '12.5px', color: 'var(--color-text-secondary)', margin: 0 }}>
                 Khai báo điểm đo cảm biến môi trường mới vào mạng lưới quan trắc đô thị số OpenCity.
               </p>
@@ -1575,7 +1575,7 @@ export function AirQualityPage() {
             <form onSubmit={promptCreateStation} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
                     Mã trạm (Code) *
                   </label>
                   <input
@@ -1588,7 +1588,7 @@ export function AirQualityPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
                     Loại khu vực *
                   </label>
                   <select
@@ -1606,7 +1606,7 @@ export function AirQualityPage() {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
                   Tên trạm quan trắc *
                 </label>
                 <input
@@ -1620,7 +1620,7 @@ export function AirQualityPage() {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
                   Địa chỉ lắp đặt
                 </label>
                 <input
@@ -1634,7 +1634,7 @@ export function AirQualityPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
                     Vĩ độ (Latitude) *
                   </label>
                   <input
@@ -1647,7 +1647,7 @@ export function AirQualityPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
                     Kinh độ (Longitude) *
                   </label>
                   <input
@@ -1699,7 +1699,7 @@ export function AirQualityPage() {
               <div className="modal-icon-badge tone-red">
                 <Megaphone size={28} />
               </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 800, margin: '0 0 6px', color: '#b91c1c' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 6px', color: '#b91c1c' }}>
                 Phát Cảnh Báo Ô Nhiễm Đô Thị
               </h3>
               <p style={{ fontSize: '12.5px', color: 'var(--color-text-secondary)', margin: 0 }}>
@@ -1708,16 +1708,16 @@ export function AirQualityPage() {
             </div>
             <form onSubmit={promptBroadcastAlert} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
                   Trạm phát sinh cảnh báo
                 </label>
-                <div style={{ padding: '8px 12px', background: 'var(--color-bg-muted)', borderRadius: 'var(--radius-md)', fontSize: '13px', fontWeight: 700 }}>
+                <div style={{ padding: '8px 12px', background: 'var(--color-bg-muted)', borderRadius: 'var(--radius-md)', fontSize: '13px', fontWeight: 600 }}>
                   {stationDetail.name} ({stationDetail.code}) · AQI hiện tại: {stationDetail.latest_reading?.aqi ?? '--'} ({stationDetail.classification.label})
                 </div>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
                   Tiêu đề cảnh báo khẩn cấp *
                 </label>
                 <input
@@ -1730,7 +1730,7 @@ export function AirQualityPage() {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
                   Nội dung tóm tắt khuyến cáo người dân *
                 </label>
                 <textarea

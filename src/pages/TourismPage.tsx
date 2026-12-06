@@ -33,7 +33,7 @@ import {
   X,
 } from 'lucide-react';
 import * as maplibregl from 'maplibre-gl';
-import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
@@ -51,6 +51,8 @@ import {
   type TourismDestination,
   type TourismDestinationInput,
 } from '../lib/api';
+import { DirectionsPanel } from '../components/DirectionsPanel';
+import { useLiveUser } from '../lib/useLiveUser';
 
 const POSITRON_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 const ITEMS_PER_PAGE = 10;
@@ -264,7 +266,6 @@ export function TourismPage({ mode: initialMode }: { mode?: 'tourism' | 'heritag
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const userMarkerRef = useRef<Marker | null>(null);
   const hoverPopupRef = useRef<maplibregl.Popup | null>(null);
 
   const destinationsRef = useRef<TourismDestination[]>([]);
@@ -735,7 +736,7 @@ export function TourismPage({ mode: initialMode }: { mode?: 'tourism' | 'heritag
           .setLngLat(coords)
           .setHTML(`
             <div style="font-family: inherit; font-size: 12px; padding: 2px 4px;">
-              <div style="font-weight: 700; color: #0f172a; margin-bottom: 2px;">${props?.name || ''}</div>
+              <div style="font-weight: 600; color: #0f172a; margin-bottom: 2px;">${props?.name || ''}</div>
               <div style="color: #64748b; font-size: 11px;">${props?.district || 'Hà Nội'}</div>
             </div>
           `)
@@ -772,29 +773,7 @@ export function TourismPage({ mode: initialMode }: { mode?: 'tourism' | 'heritag
     syncMapSource(destinations, selectedId);
   }, [destinations, selectedId, syncMapSource]);
 
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    if (userLocation) {
-      if (userMarkerRef.current) userMarkerRef.current.remove();
-      const el = document.createElement('div');
-      el.className = 'user-current-location-marker';
-      el.innerHTML = `
-        <div style="
-          width: 18px;
-          height: 18px;
-          background: #2563eb;
-          border: 3px solid #ffffff;
-          border-radius: 50%;
-          box-shadow: 0 0 12px rgba(37,99,235,0.7);
-        "></div>
-      `;
-      userMarkerRef.current = new maplibregl.Marker({ element: el })
-        .setLngLat([userLocation.lng, userLocation.lat])
-        .addTo(map);
-    }
-  }, [userLocation]);
+  useLiveUser(mapRef, userLocation, setUserLocation);
 
   const heritageTabs = [
     { key: 'all', label: 'Tất cả di tích', icon: Landmark, color: '#0f172a', bg: '#f1f5f9' },
@@ -990,7 +969,7 @@ export function TourismPage({ mode: initialMode }: { mode?: 'tourism' | 'heritag
                     ? {
                       color: tab.color,
                       borderBottomColor: tab.color,
-                      fontWeight: 750,
+                      fontWeight: 600,
                       textShadow: `0 0 10px ${tab.color}33`,
                     }
                     : {}),
@@ -1059,7 +1038,7 @@ export function TourismPage({ mode: initialMode }: { mode?: 'tourism' | 'heritag
 
               {districts.length > 0 && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 2 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 700, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 600, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
                     <MapPin size={15} style={{ color: isHeritage ? '#be123c' : '#047857', flexShrink: 0 }} />
                     <span>Khu vực:</span>
                   </div>
@@ -1111,7 +1090,7 @@ export function TourismPage({ mode: initialMode }: { mode?: 'tourism' | 'heritag
                         border: '1px solid ' + (isKwActive ? activeColor : 'var(--color-border)'),
                         borderRadius: 8,
                         cursor: 'pointer',
-                        fontWeight: 650,
+                        fontWeight: 600,
                         boxShadow: isKwActive ? `0 2px 10px ${isHeritage ? 'rgba(190, 18, 60, 0.4)' : 'rgba(4, 120, 87, 0.4)'}` : 'none',
                         transition: 'all 0.15s ease',
                       }}
@@ -1178,7 +1157,7 @@ export function TourismPage({ mode: initialMode }: { mode?: 'tourism' | 'heritag
                           </div>
                         </div>
                         {item.distance_km !== undefined && item.distance_km !== null && (
-                          <span style={{ fontSize: 11, fontWeight: 700, color: '#2563eb', display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
+                          <span style={{ fontSize: 11, fontWeight: 600, color: '#2563eb', display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
                             <Navigation size={11} />
                             <span>{item.distance_km} km</span>
                           </span>
@@ -1276,7 +1255,7 @@ export function TourismPage({ mode: initialMode }: { mode?: 'tourism' | 'heritag
                       marginLeft: 6,
                       padding: '3px 10px',
                       fontSize: '11px',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       background: '#e0f2fe',
                       color: '#0369a1',
                       border: '1px solid #bae6fd',
@@ -1397,7 +1376,7 @@ export function TourismPage({ mode: initialMode }: { mode?: 'tourism' | 'heritag
                         padding: '2px 8px',
                         borderRadius: 4,
                         fontSize: 11,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         background: CATEGORIES[selectedDestination.category]?.bg || '#f1f5f9',
                         color: CATEGORIES[selectedDestination.category]?.color || '#0f172a',
                       }}
@@ -1408,13 +1387,13 @@ export function TourismPage({ mode: initialMode }: { mode?: 'tourism' | 'heritag
                       {selectedDestination.heritage_level}
                     </span>
                     {selectedDestination.distance_km !== undefined && selectedDestination.distance_km !== null && (
-                      <span style={{ fontSize: 11, color: '#2563eb', fontWeight: 700, marginLeft: 'auto', paddingRight: 24 }}>
+                      <span style={{ fontSize: 11, color: '#2563eb', fontWeight: 600, marginLeft: 'auto', paddingRight: 24 }}>
                         Cách bạn {selectedDestination.distance_km} km
                       </span>
                     )}
                   </div>
 
-                  <h3 style={{ fontSize: 17, fontWeight: 800, color: 'var(--color-text-main, #0f172a)', margin: '0 0 4px 0' }}>
+                  <h3 style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-text-main, #0f172a)', margin: '0 0 4px 0' }}>
                     {selectedDestination.name}
                   </h3>
 
@@ -1447,16 +1426,13 @@ export function TourismPage({ mode: initialMode }: { mode?: 'tourism' | 'heritag
                     </div>
                   )}
 
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <a
-                      href={`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=;${selectedDestination.latitude},${selectedDestination.longitude}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn btn-primary"
-                      style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12.5, padding: '8px 12px', textDecoration: 'none' }}
-                    >
-                      <Navigation size={14} /> Chỉ đường (Bản đồ OSM)
-                    </a>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    <DirectionsPanel
+                      key={selectedDestination.id}
+                      mapRef={mapRef}
+                      userLocation={userLocation}
+                      destination={{ lat: selectedDestination.latitude, lng: selectedDestination.longitude, name: selectedDestination.name }}
+                    />
                     {selectedDestination.osm_id && (
                       <a
                         href={`https://www.openstreetmap.org/${selectedDestination.osm_id}`}
