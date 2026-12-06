@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
+import { UrgencyReview } from '../components/UrgencyReview';
 import { rolesOf, unitOf } from '../lib/auth';
 import { canDispatch, canManage } from '../lib/permissions';
 import { ApiError, downloadAttachment, reportStates, request, type Report, type TriageSuggestion, type DuplicateReview } from '../lib/api';
@@ -470,42 +471,51 @@ export function ReportsPage() {
     }
   }, [token, isDispatcher]);
 
-  async function toggleDuplicateReview(reportId: string, similarId: string, isDup: boolean, isMerge: boolean = false) {
-    if (!token || !isDispatcher || dupSaving) return;
-    setDupSaving(true);
-    setDuplicateReviews((prev) => ({
-      ...prev,
-      [reportId]: { ...(prev[reportId] || {}), [similarId]: isDup },
-      [similarId]: { ...(prev[similarId] || {}), [reportId]: isDup },
-    }));
-
-    // If marked as NOT duplicate ("bỏ 2 cái khỏi list trùng"):
-    // Immediately remove from current triage view
-    if (!isDup) {
-      setTriage((prev) => {
-        if (!prev || prev.report_id !== reportId) return prev;
-        return {
-          ...prev,
-          similar: prev.similar.filter((s) => s.id !== similarId),
-        };
-      });
+  async function reviewDuplicate(reportId: string, similarId: string, action: 'merge' | 'distinct' | 'undo') {
+    if (!token || !isDispatcher || dupSaving || selectedIdRef.current !== reportId) return;
+    const isDup = action === 'merge';
+    const relatedReport = reports.find((report) => report.id === similarId);
+    const sourceReport = detail?.id === reportId ? detail : null;
+    if (action !== 'undo' && (!sourceReport?.updated_at || !relatedReport?.updated_at)) {
+      setError('Cần tải cả hai hồ sơ trước khi xác nhận trùng lặp.');
+      return;
     }
 
+    setDupSaving(true);
+    setError('');
     try {
       await request<DuplicateReview>(
         `/api/opencity/reports/${encodeURIComponent(reportId)}/duplicate-reviews`,
         token,
         {
           method: 'POST',
-          body: JSON.stringify({ similar_report_id: similarId, is_duplicate: isDup, merge: isMerge }),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            similar_report_id: similarId,
+            is_duplicate: isDup,
+            merge: isDup,
+            ...(action !== 'undo' && {
+              source_updated_at: sourceReport?.updated_at,
+              similar_updated_at: relatedReport?.updated_at,
+            }),
+          }),
         }
       );
+      setDuplicateReviews((prev) => ({
+        ...prev,
+        [reportId]: { ...(prev[reportId] || {}), [similarId]: isDup },
+        [similarId]: { ...(prev[similarId] || {}), [reportId]: isDup },
+      }));
+      if (!isDup) {
+        setTriage((prev) => prev?.report_id === reportId
+          ? { ...prev, similar: prev.similar.filter((candidate) => candidate.id !== similarId) }
+          : prev);
+      }
       if (isDup) {
-        const matched = reports.find((r) => r.id === similarId);
-        if (matched?.assigned_unit) {
-          setDispatchUnit(matched.assigned_unit);
+        if (selectedIdRef.current === reportId) {
+          if (relatedReport?.assigned_unit) setDispatchUnit(relatedReport.assigned_unit);
+          setDispatchNote(`Đã gộp xử lý cùng hồ sơ #${similarId.slice(0, 8).toUpperCase()} (Trùng lặp sự cố).`);
         }
-        setDispatchNote(`Đã gộp xử lý cùng hồ sơ #${similarId.slice(0, 8).toUpperCase()} (Trùng lặp sự cố).`);
         setNotice(`Đã gộp phản ánh #${reportId.slice(0, 8).toUpperCase()} theo hồ sơ #${similarId.slice(0, 8).toUpperCase()}.`);
       } else {
         setNotice(`Đã loại bỏ cặp phản ánh #${reportId.slice(0, 8).toUpperCase()} và #${similarId.slice(0, 8).toUpperCase()} khỏi danh sách trùng lặp.`);
@@ -526,6 +536,9 @@ export function ReportsPage() {
         return r;
       }));
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 409 && selectedIdRef.current === reportId) {
+        await Promise.all([refresh(), loadDetail(reportId)]);
+      }
       setError(cause instanceof Error ? cause.message : 'Không lưu được xác nhận trùng lặp.');
     } finally {
       setDupSaving(false);
@@ -1291,6 +1304,18 @@ export function ReportsPage() {
                     <StatusPill state={detail.state} />
                   </div>
 
+                  {isDispatcher && detail.id === selectedId && (
+                    <div className="officer-action-panel triage-officer-panel">
+                      <UrgencyReview
+                        key={`${detail.id}:${detail.updated_at}`}
+                        reportId={detail.id}
+                        sourceUpdatedAt={detail.updated_at}
+                        token={token}
+                        onStale={() => void loadDetail(detail.id)}
+                      />
+                    </div>
+                  )}
+
                   {isDispatcher && detail.state !== 'resolved' && (
                     <div className="officer-action-panel triage-officer-panel">
                       <section className="triage-panel" aria-label="Gợi ý phân luồng">
@@ -1394,10 +1419,18 @@ export function ReportsPage() {
                                                 type="button"
                                                 className="btn-candidate-undo"
                                                 disabled={dupSaving}
-                                                onClick={() => void toggleDuplicateReview(detail.id, item.id, false, false)}
+                                                onClick={() => void reviewDuplicate(detail.id, item.id, 'undo')}
                                                 title="Hủy gộp / Bỏ trùng"
                                               >
                                                 Hoàn tác
+                                              </button>
+                                              <button
+                                                type="button"
+                                                className="btn-candidate-reject"
+                                                disabled={dupSaving || !cand}
+                                                onClick={() => void reviewDuplicate(detail.id, item.id, 'distinct')}
+                                              >
+                                                Xác nhận khác sự cố
                                               </button>
                                             </div>
                                           </div>
@@ -1417,18 +1450,18 @@ export function ReportsPage() {
                                               <button
                                                 type="button"
                                                 className="btn-candidate-reject"
-                                                disabled={dupSaving}
-                                                onClick={() => void toggleDuplicateReview(detail.id, item.id, false, false)}
+                                                disabled={dupSaving || !cand}
+                                                onClick={() => void reviewDuplicate(detail.id, item.id, 'distinct')}
                                                 title="Không phải trùng lặp: Bỏ cả 2 khỏi danh sách trùng"
                                               >
-                                                <X size={14} /> Không đúng (Bỏ khỏi list trùng)
+                                                <X size={14} /> Khác sự cố
                                               </button>
 
                                               <button
                                                 type="button"
                                                 className="btn-candidate-merge"
-                                                disabled={dupSaving}
-                                                onClick={() => void toggleDuplicateReview(detail.id, item.id, true, true)}
+                                                disabled={dupSaving || !cand}
+                                                onClick={() => void reviewDuplicate(detail.id, item.id, 'merge')}
                                                 title="Xác nhận đúng là phản ánh trùng và gộp xử lý"
                                               >
                                                 <CheckCircle2 size={14} /> Đúng là trùng - Gộp hồ sơ
