@@ -7,6 +7,14 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 
 ## Chưa phát hành
 
+### CI/CD
+- **changelog**: only commit the changelog from branch runs - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [bdb27fa](https://github.com/HouHackathon-CHP/opencity-frontend/commit/bdb27fa4ce58a6838a4afae2c25193e0af2e2fba)
+## [1.2.0] - 2026-12-06
+
+### Tài liệu
+- **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [caebd4c](https://github.com/HouHackathon-CHP/opencity-frontend/commit/caebd4c430371e09b809ebd3b24bb35339f1aa3b)
+## [1.2.1] - 2026-12-06
+
 ### Bảo trì
 - **brand**: thiết kế logo & thêm lọ trình đến các điểm - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [a4c58ec](https://github.com/HouHackathon-CHP/opencity-frontend/commit/a4c58ec7e3849f23138a22bcd4e0cfe7dda484bd)
 - **license**: add license - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [e3dd1c1](https://github.com/HouHackathon-CHP/opencity-frontend/commit/e3dd1c143bce66992407bb6197e804d8b1dc9a13)
