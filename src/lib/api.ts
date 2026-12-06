@@ -16,6 +16,11 @@ export type Report = {
   latitude: number | null;
   longitude: number | null;
   attachment_ids: string[];
+  photo_check_enabled?: boolean;
+  photo_check?: {
+    status: 'pending' | 'supports' | 'mismatch' | 'insufficient' | 'unavailable';
+    evidence?: string;
+  } | null;
   created_by: string;
   created_at: string;
   updated_at: string;

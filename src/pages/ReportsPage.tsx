@@ -36,6 +36,14 @@ import { ApiError, downloadAttachment, reportStates, request, type Report, type 
 
 const types = ['Hạ tầng', 'Môi trường', 'Giao thông', 'Chiếu sáng', 'Cây xanh', 'Khác'];
 
+const photoCheckLabels: Record<NonNullable<Report['photo_check']>['status'], string> = {
+  pending: 'Đang đối chiếu ảnh với mô tả…',
+  supports: 'Ảnh phù hợp với mô tả phản ánh.',
+  mismatch: 'Ảnh có chi tiết chưa khớp với mô tả phản ánh.',
+  insufficient: 'Ảnh chưa đủ chi tiết để đối chiếu.',
+  unavailable: 'Hiện chưa thể kiểm tra ảnh.',
+};
+
 async function encodeWav16kMono(blob: Blob): Promise<Blob> {
   const audioCtx = new AudioContext();
   try {
@@ -222,6 +230,11 @@ export function ReportsPage() {
   const selectedIdRef = useRef(selectedId);
   selectedIdRef.current = selectedId;
   const [detail, setDetail] = useState<Report | null>(null);
+  const [checkingPhoto, setCheckingPhoto] = useState(false);
+  const canRequestPhotoCheck = detail?.photo_check_enabled === true && detail.attachment_ids.length > 0
+    && (!detail.photo_check || detail.photo_check.status === 'unavailable');
+  const pendingPhotoReport = detail?.id === selectedId && detail?.photo_check?.status === 'pending'
+    ? detail.id : null;
   const [showForm, setShowForm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -390,8 +403,9 @@ export function ReportsPage() {
       if (!token) return;
       try {
         const item = await request<Report>(`/api/opencity/reports/${encodeURIComponent(id)}`, token);
-        setDetail(item);
+        if (selectedIdRef.current === id) setDetail(item);
       } catch (cause) {
+        if (selectedIdRef.current !== id) return;
         if (cause instanceof ApiError && cause.status === 404) {
           setDetail(null);
           void refresh();
@@ -401,6 +415,32 @@ export function ReportsPage() {
     },
     [token, refresh],
   );
+
+  useEffect(() => {
+    if (!pendingPhotoReport || !token) return;
+    const path = `/api/opencity/reports/${encodeURIComponent(pendingPhotoReport)}`;
+    const controller = new AbortController();
+    let timer = window.setTimeout(poll, 5000);
+    async function poll() {
+      try {
+        const latest = await request<Report>(path, token, { signal: controller.signal });
+        if (controller.signal.aborted || selectedIdRef.current !== latest.id) return;
+        if (latest.photo_check?.status !== 'pending') {
+          setDetail((current) => current?.id === latest.id && current.photo_check?.status === 'pending'
+            ? { ...current, photo_check: latest.photo_check } : current);
+          return;
+        }
+        timer = window.setTimeout(poll, 5000);
+      } catch (cause) {
+        if (controller.signal.aborted || (cause instanceof ApiError && [401, 403, 404].includes(cause.status))) return;
+        timer = window.setTimeout(poll, 15000);
+      }
+    }
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [pendingPhotoReport, token]);
 
   const loadTriage = useCallback(async (id: string) => {
     if (!token || !isDispatcher) return;
@@ -509,6 +549,27 @@ export function ReportsPage() {
       setTriage(null);
     }
   }, [selectedId, loadDetail, loadTriage, loadDuplicateReviews, isDispatcher]);
+
+  async function requestPhotoCheck() {
+    if (!detail || !token || !canRequestPhotoCheck || checkingPhoto) return;
+    const id = detail.id;
+    setCheckingPhoto(true);
+    setError('');
+    try {
+      const photo_check = await request<NonNullable<Report['photo_check']>>(
+        `/api/opencity/reports/${encodeURIComponent(id)}/photo-check`, token, { method: 'POST' });
+      if (selectedIdRef.current === id) {
+        setDetail((current) => current?.id === id ? { ...current, photo_check } : current);
+      }
+    } catch (cause) {
+      if (selectedIdRef.current === id) {
+        setError(cause instanceof ApiError && cause.status === 503 ? 'Dịch vụ kiểm tra ảnh hiện chưa sẵn sàng.'
+          : cause instanceof Error ? cause.message : 'Không thể yêu cầu kiểm tra ảnh.');
+      }
+    } finally {
+      setCheckingPhoto(false);
+    }
+  }
 
   async function generateTriage() {
     if (!detail || !token || !isDispatcher || triageBusy) return;
@@ -1556,6 +1617,24 @@ export function ReportsPage() {
                         ))}
                       </div>
                     </div>
+                  )}
+
+                  {(detail.photo_check || canRequestPhotoCheck) && (
+                    <section className="detail-section-block" aria-label="Đối chiếu ảnh bằng AI">
+                      <h4 className="section-block-title">Đối chiếu ảnh bằng AI</h4>
+                      {detail.photo_check && (
+                        <div className="detail-body-text" role="status" aria-atomic="true">
+                          <strong>{photoCheckLabels[detail.photo_check.status]}</strong>
+                          {detail.photo_check.evidence && <p>{detail.photo_check.evidence}</p>}
+                        </div>
+                      )}
+                      {canRequestPhotoCheck && (
+                        <button type="button" className="btn-outline" disabled={checkingPhoto}
+                          onClick={() => void requestPhotoCheck()}>
+                          {checkingPhoto ? 'Đang gửi yêu cầu…' : detail.photo_check ? 'Kiểm tra lại ảnh' : 'Kiểm tra ảnh'}
+                        </button>
+                      )}
+                    </section>
                   )}
 
                   {/* Audit Trail Timeline */}
