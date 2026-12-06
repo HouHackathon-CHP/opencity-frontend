@@ -39,9 +39,9 @@ const types = ['Hạ tầng', 'Môi trường', 'Giao thông', 'Chiếu sáng', 
 
 const photoCheckLabels: Record<NonNullable<Report['photo_check']>['status'], string> = {
   pending: 'Đang đối chiếu ảnh với mô tả…',
-  supports: 'Ảnh phù hợp với mô tả phản ánh.',
+  supports: 'Ảnh có dấu hiệu phù hợp với sự cố chính được báo.',
   mismatch: 'Ảnh có chi tiết chưa khớp với mô tả phản ánh.',
-  insufficient: 'Ảnh chưa đủ chi tiết để đối chiếu.',
+  insufficient: 'Ảnh chưa cho thấy đủ dấu hiệu để đối chiếu sự cố chính.',
   unavailable: 'Hiện chưa thể kiểm tra ảnh.',
 };
 
