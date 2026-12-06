@@ -1,4 +1,17 @@
-// SPDX-License-Identifier: Apache-2.0
+/* Copyright 2026 HouHackathon-CHP
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License. */
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
@@ -313,7 +326,7 @@ function HomePage() {
                     onClick={(e) => e.stopPropagation()}
                     style={{
                       fontSize: '12px',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       color: 'var(--color-text-secondary)',
                       textDecoration: 'underline',
                     }}
@@ -406,7 +419,17 @@ if (window.location.hostname === '127.0.0.1' && window.location.port === '3000')
       <BrowserRouter>
         <ScrollToTop />
         <AuthProvider>
-          <React.Suspense fallback={<div className="page-width">Đang tải chức năng…</div>}>
+          <React.Suspense
+            fallback={
+              <div className="oc-page-loader" role="status" aria-live="polite">
+                <div className="oc-page-loader-card">
+                  <div className="oc-page-loader-spinner" />
+                  <div className="oc-page-loader-title">OpenCity</div>
+                  <div className="oc-page-loader-sub">Đang tải dữ liệu đô thị…</div>
+                </div>
+              </div>
+            }
+          >
             <Routes>
               <Route path="/auth/callback" element={<AuthCallback />} />
               <Route element={<Shell />}>

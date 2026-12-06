@@ -1,4 +1,17 @@
-// SPDX-License-Identifier: Apache-2.0
+/* Copyright 2026 HouHackathon-CHP
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License. */
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Clock3, ListFilter, MapPin, RefreshCw, TriangleAlert } from 'lucide-react';
 import * as maplibregl from 'maplibre-gl';
@@ -16,8 +29,62 @@ const unitNames: Record<string, string> = {
   transport: 'Giao thông',
   intake: 'Tiếp nhận chung',
 };
-const osmTiles = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const tileUrl = import.meta.env.VITE_MAP_TILE_URL || osmTiles;
+const openFreeMapStyle = 'https://tiles.openfreemap.org/styles/positron';
+const customTileUrl = import.meta.env.VITE_MAP_TILE_URL;
+
+function setup3DBuildings(map: MapLibreMap) {
+  if (map.getLayer('reports-3d-buildings')) return;
+  const style = map.getStyle();
+  if (!style?.layers) return;
+
+  const buildingLayer = style.layers.find(
+    (l) =>
+      (l.id.includes('building') || (l as { 'source-layer'?: string })['source-layer'] === 'building') &&
+      l.type === 'fill',
+  );
+  if (!buildingLayer || !('source' in buildingLayer)) return;
+
+  const sourceId = buildingLayer.source as string;
+  const sourceLayer = (buildingLayer as { 'source-layer'?: string })['source-layer'] || 'building';
+  const labelLayerId = style.layers.find(
+    (l) => l.type === 'symbol' && (l.layout as Record<string, unknown> | undefined)?.['text-field'],
+  )?.id;
+
+  try {
+    map.addLayer(
+      {
+        id: 'reports-3d-buildings',
+        source: sourceId,
+        'source-layer': sourceLayer,
+        type: 'fill-extrusion',
+        minzoom: 10.5,
+        paint: {
+          'fill-extrusion-color': [
+            'interpolate',
+            ['linear'],
+            ['coalesce', ['get', 'render_height'], ['get', 'height'], 18],
+            0, '#e2e8f0',
+            25, '#cbd5e1',
+            70, '#94a3b8',
+            150, '#64748b',
+          ],
+          'fill-extrusion-height': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            11, 0,
+            13, ['coalesce', ['get', 'render_height'], ['get', 'height'], 18],
+          ],
+          'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], ['get', 'min_height'], 0],
+          'fill-extrusion-opacity': 0.9,
+        },
+      },
+      labelLayerId,
+    );
+  } catch {
+    /* ignore if style not ready */
+  }
+}
 const emptyReports: Report[] = [];
 
 function hasCoordinates(report: Report): report is Report & { latitude: number; longitude: number } {
@@ -103,21 +170,31 @@ export function ReportsMapPage() {
       maplibregl.setWorkerUrl(workerUrl);
       const map = new maplibregl.Map({
         container: mapElement.current,
-        style: {
-          version: 8,
-          sources: {
-            osm: { type: 'raster', tiles: [tileUrl], tileSize: 256,
-              attribution: '© OpenStreetMap contributors' },
-          },
-          layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
-        },
+        style: customTileUrl
+          ? {
+              version: 8,
+              sources: {
+                osm: {
+                  type: 'raster',
+                  tiles: [customTileUrl],
+                  tileSize: 256,
+                  attribution: '© OpenStreetMap contributors',
+                },
+              },
+              layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
+            }
+          : openFreeMapStyle,
         center: [105.8342, 21.0278],
-        zoom: 10,
+        zoom: 12.6,
+        pitch: 52,
+        bearing: -14,
         maxZoom: 18,
       });
       mapRef.current = map;
-      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
+      map.on('styledata', () => setup3DBuildings(map));
       map.on('load', () => {
+        setup3DBuildings(map);
         map.addSource('reports', {
           type: 'geojson',
           data: { type: 'FeatureCollection', features: [] },
@@ -187,11 +264,11 @@ export function ReportsMapPage() {
     };
     void source.setData(collection);
     if (located.length === 1) {
-      map.flyTo({ center: [located[0].longitude, located[0].latitude], zoom: 13 });
+      map.flyTo({ center: [located[0].longitude, located[0].latitude], zoom: 14.2, pitch: 54 });
     } else if (located.length > 1) {
       const bounds = new maplibregl.LngLatBounds();
       located.forEach((report) => bounds.extend([report.longitude, report.latitude]));
-      map.fitBounds(bounds, { padding: 64, maxZoom: 13 });
+      map.fitBounds(bounds, { padding: 64, maxZoom: 14, pitch: 52, bearing: -14 });
     }
   }, [located, mapReady]);
 
