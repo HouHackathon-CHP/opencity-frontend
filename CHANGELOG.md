@@ -19,6 +19,8 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 - update ai models - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [bf634ab](https://github.com/HouHackathon-CHP/opencity-frontend/commit/bf634ab62c33a865bd035833f16aa13ac1cc23ab)
 
 ### Tài liệu
+- **license**: correct font note and document third-party routing service - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [44bc2a0](https://github.com/HouHackathon-CHP/opencity-frontend/commit/44bc2a09480049f3e202894b75ca16e1e9c378dd)
+- **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [8c5c77f](https://github.com/HouHackathon-CHP/opencity-frontend/commit/8c5c77ff4ff829a7245946508ea3261bcfe2ccbf)
 - **legal**: add Apache-2.0 NOTICE file - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [fec2892](https://github.com/HouHackathon-CHP/opencity-frontend/commit/fec28920c2a2f575c44578421ab60676ee6ff2c5)
 - cập nhật README và các tiêu chuẩn cộng đồng - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [bd88cf0](https://github.com/HouHackathon-CHP/opencity-frontend/commit/bd88cf05cd8c1518134e91725dfdd3927dda5a74)
 
