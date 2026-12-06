@@ -37,11 +37,12 @@ import {
   X,
 } from 'lucide-react';
 import * as maplibregl from 'maplibre-gl';
-import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
+import { PublicModeBanner } from '../components/PublicModeBanner';
 import { apiBase } from '../lib/auth';
 import { canManage } from '../lib/permissions';
 import { Pagination } from '../components/Pagination';
@@ -55,6 +56,8 @@ import {
   type ParkingInput,
   type ParkingSummary,
 } from '../lib/api';
+import { DirectionsPanel } from '../components/DirectionsPanel';
+import { useLiveUser } from '../lib/useLiveUser';
 
 const POSITRON_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 const ITEMS_PER_PAGE = 10;
@@ -266,7 +269,6 @@ export function ParkingPage() {
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const userMarkerRef = useRef<Marker | null>(null);
   const hoverPopupRef = useRef<maplibregl.Popup | null>(null);
 
   const parkingsRef = useRef<ParkingSummary[]>([]);
@@ -518,6 +520,19 @@ export function ParkingPage() {
 
   const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
   const [districts, setDistricts] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (activeCategory === 'all' && !query.trim() && selectedDistrict === 'all' && parkings.length > 0) {
+      setCategoryCounts((prev) => {
+        if (Object.keys(prev).length > 1) return prev;
+        const counts: Record<string, number> = { all: parkings.length };
+        parkings.forEach((p) => {
+          counts[p.category] = (counts[p.category] || 0) + 1;
+        });
+        return counts;
+      });
+    }
+  }, [parkings, activeCategory, query, selectedDistrict]);
 
   useEffect(() => {
     getParkingCategories(token)
@@ -860,7 +875,7 @@ export function ParkingPage() {
           .setHTML(
             `<div style="font-size:12px; font-weight:600; color:#0f172a;">${pName}</div>` +
             `<div style="font-size:11px; color:#64748b; margin-top:2px;">` +
-            `<span style="color:#2563eb; font-weight:700;">${pFee}</span>` +
+            `<span style="color:#2563eb; font-weight:600;">${pFee}</span>` +
             `${pCap > 0 ? ` · ${pCap} chỗ` : ''}</div>`
           )
           .addTo(map);
@@ -911,20 +926,7 @@ export function ParkingPage() {
     syncMapSource(parkings, selectedId);
   }, [parkings, selectedId, syncMapSource]);
 
-  // User location marker
-  useEffect(() => {
-    if (!mapRef.current || !userLocation) return;
-    if (!userMarkerRef.current) {
-      const el = document.createElement('div');
-      el.className = 'user-location-marker';
-      el.innerHTML = '<div class="user-location-pulse"></div><div class="user-location-dot"></div>';
-      userMarkerRef.current = new maplibregl.Marker({ element: el })
-        .setLngLat([userLocation.lng, userLocation.lat])
-        .addTo(mapRef.current);
-    } else {
-      userMarkerRef.current.setLngLat([userLocation.lng, userLocation.lat]);
-    }
-  }, [userLocation]);
+  useLiveUser(mapRef, userLocation, setUserLocation);
 
   const parkingTabs = useMemo(() => {
     return [
@@ -1028,6 +1030,8 @@ export function ParkingPage() {
         </div>
       )}
 
+      <PublicModeBanner summary="Tra cứu bãi đỗ xe công cộng, sức chứa và chỉ đường trên toàn Hà Nội" />
+
       {/* Main Container */}
       <div className="bus-container page-width">
         {/* Category Tabs */}
@@ -1064,7 +1068,7 @@ export function ParkingPage() {
                     ? {
                       color: tab.color,
                       borderBottomColor: tab.color,
-                      fontWeight: 750,
+                      fontWeight: 600,
                       textShadow: `0 0 10px ${tab.color}33`,
                     }
                     : {}),
@@ -1197,7 +1201,7 @@ export function ParkingPage() {
                     padding: '5px 12px',
                     borderRadius: 20,
                     cursor: 'pointer',
-                    fontWeight: 650,
+                    fontWeight: 600,
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 5,
@@ -1222,7 +1226,7 @@ export function ParkingPage() {
                     padding: '5px 12px',
                     borderRadius: 20,
                     cursor: 'pointer',
-                    fontWeight: 650,
+                    fontWeight: 600,
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 5,
@@ -1258,7 +1262,7 @@ export function ParkingPage() {
                         border: '1px solid ' + (isKwActive ? '#2563eb' : 'var(--color-border)'),
                         borderRadius: 8,
                         cursor: 'pointer',
-                        fontWeight: 650,
+                        fontWeight: 600,
                         boxShadow: isKwActive ? '0 2px 10px rgba(37, 99, 235, 0.4)' : 'none',
                         transition: 'all 0.15s ease',
                       }}
@@ -1329,7 +1333,7 @@ export function ParkingPage() {
                         </div>
 
                         {item.distance_km !== undefined && item.distance_km !== null && (
-                          <span style={{ fontSize: 11, fontWeight: 700, color: '#2563eb', display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
+                          <span style={{ fontSize: 11, fontWeight: 600, color: '#2563eb', display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
                             <Navigation size={11} />
                             <span>{item.distance_km} km</span>
                           </span>
@@ -1366,7 +1370,7 @@ export function ParkingPage() {
                             fontSize: 11,
                             padding: '2px 8px',
                             borderRadius: 6,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             background: isFree ? '#ecfdf5' : '#eff6ff',
                             color: isFree ? '#059669' : '#2563eb',
                             border: `1px solid ${isFree ? '#a7f3d0' : '#bfdbfe'}`,
@@ -1446,26 +1450,16 @@ export function ParkingPage() {
 
                       {/* Direction Link */}
                       <div style={{ marginTop: 10, display: 'flex', justifyContent: 'flex-end' }}>
-                        <a
-                          href={`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${userLocation ? `${userLocation.lat},${userLocation.lng}` : ''}%3B${item.latitude},${item.longitude}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          style={{
-                            fontSize: 11.5,
-                            fontWeight: 700,
-                            color: '#2563eb',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 4,
-                            textDecoration: 'none',
-                            padding: '3px 8px',
-                            borderRadius: 6,
-                            background: '#eff6ff',
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedId(item.id);
                           }}
+                          style={{ fontSize: 11.5, fontWeight: 600, color: '#2563eb', display: 'inline-flex', alignItems: 'center', gap: 4, border: 'none', cursor: 'pointer', padding: '3px 8px', borderRadius: 6, background: '#eff6ff' }}
                         >
-                          <Navigation size={12} /> Chỉ đường OSM
-                        </a>
+                          <Navigation size={12} /> Chỉ đường
+                        </button>
                       </div>
                     </div>
                   );
@@ -1501,7 +1495,7 @@ export function ParkingPage() {
                     className="dot"
                     style={{ backgroundColor: CATEGORIES[selectedParking.category]?.color || '#2563eb' }}
                   />
-                  <span style={{ fontWeight: 700, color: '#0f172a' }}>
+                  <span style={{ fontWeight: 600, color: '#0f172a' }}>
                     {selectedParking.name} ({selectedParking.district || 'Hà Nội'})
                   </span>
                   <button
@@ -1511,7 +1505,7 @@ export function ParkingPage() {
                       marginLeft: 6,
                       padding: '3px 10px',
                       fontSize: '11px',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       background: '#e0f2fe',
                       color: '#0369a1',
                       border: '1px solid #bae6fd',
@@ -1630,7 +1624,7 @@ export function ParkingPage() {
                       <SquareParking size={22} />
                     </div>
                     <div style={{ flex: 1, paddingRight: 16 }}>
-                      <h3 style={{ margin: 0, fontSize: 15, fontWeight: 750, color: 'var(--color-text-main, #0f172a)' }}>
+                      <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--color-text-main, #0f172a)' }}>
                         {selectedParking.name}
                       </h3>
                       <p style={{ margin: '4px 0 0', fontSize: 12.5, color: '#64748b' }}>
@@ -1640,21 +1634,21 @@ export function ParkingPage() {
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8, marginTop: 12, fontSize: 12 }}>
-                    <div style={{ background: '#f8fafc', padding: '6px 10px', borderRadius: 8 }}>
-                      <span style={{ color: '#64748b' }}>Hình thức: </span>
-                      <strong style={{ color: '#0f172a' }}>{PARKING_TYPE_LABELS[selectedParking.parking_type] || selectedParking.parking_type}</strong>
+                    <div style={{ background: 'var(--color-bg-muted, #f8fafc)', padding: '6px 10px', borderRadius: 8 }}>
+                      <span style={{ color: 'var(--color-text-muted, #64748b)' }}>Hình thức: </span>
+                      <strong style={{ color: 'var(--color-text-main, #0f172a)' }}>{PARKING_TYPE_LABELS[selectedParking.parking_type] || selectedParking.parking_type}</strong>
                     </div>
-                    <div style={{ background: '#f8fafc', padding: '6px 10px', borderRadius: 8 }}>
-                      <span style={{ color: '#64748b' }}>Biểu phí: </span>
-                      <strong style={{ color: '#2563eb' }}>{selectedParking.fee}</strong>
+                    <div style={{ background: 'var(--color-bg-muted, #f8fafc)', padding: '6px 10px', borderRadius: 8 }}>
+                      <span style={{ color: 'var(--color-text-muted, #64748b)' }}>Biểu phí: </span>
+                      <strong style={{ color: '#3b82f6' }}>{selectedParking.fee}</strong>
                     </div>
-                    <div style={{ background: '#f8fafc', padding: '6px 10px', borderRadius: 8 }}>
-                      <span style={{ color: '#64748b' }}>Sức chứa: </span>
-                      <strong style={{ color: '#0f172a' }}>{selectedParking.capacity ? `~${selectedParking.capacity} vị trí` : 'Theo quy chuẩn'}</strong>
+                    <div style={{ background: 'var(--color-bg-muted, #f8fafc)', padding: '6px 10px', borderRadius: 8 }}>
+                      <span style={{ color: 'var(--color-text-muted, #64748b)' }}>Sức chứa: </span>
+                      <strong style={{ color: 'var(--color-text-main, #0f172a)' }}>{selectedParking.capacity ? `~${selectedParking.capacity} vị trí` : 'Theo quy chuẩn'}</strong>
                     </div>
-                    <div style={{ background: '#f8fafc', padding: '6px 10px', borderRadius: 8 }}>
-                      <span style={{ color: '#64748b' }}>Giờ mở cửa: </span>
-                      <strong style={{ color: '#0f172a' }}>{selectedParking.opening_hours}</strong>
+                    <div style={{ background: 'var(--color-bg-muted, #f8fafc)', padding: '6px 10px', borderRadius: 8 }}>
+                      <span style={{ color: 'var(--color-text-muted, #64748b)' }}>Giờ mở cửa: </span>
+                      <strong style={{ color: 'var(--color-text-main, #0f172a)' }}>{selectedParking.opening_hours}</strong>
                     </div>
                   </div>
 
@@ -1665,23 +1659,13 @@ export function ParkingPage() {
                     </div>
                   )}
 
-                  <div style={{ display: 'flex', gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
-                    <a
-                      href={`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${userLocation ? `${userLocation.lat},${userLocation.lng}` : ''}%3B${selectedParking.latitude},${selectedParking.longitude}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn btn-primary"
-                      style={{
-                        padding: '6px 12px',
-                        fontSize: 12,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 5,
-                        textDecoration: 'none',
-                      }}
-                    >
-                      <Navigation size={13} /> Chỉ đường bản đồ OSM
-                    </a>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
+                    <DirectionsPanel
+                      key={selectedParking.id}
+                      mapRef={mapRef}
+                      userLocation={userLocation}
+                      destination={{ lat: selectedParking.latitude, lng: selectedParking.longitude, name: selectedParking.name }}
+                    />
                   </div>
                 </div>
               )}
@@ -1906,7 +1890,7 @@ export function ParkingPage() {
                 <Trash2 size={24} />
               </div>
             </div>
-            <h3 style={{ margin: '0 0 8px', fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: 16, fontWeight: 600, color: '#0f172a' }}>
               Xác nhận xóa bãi đỗ xe
             </h3>
             <p style={{ margin: '0 0 20px', fontSize: 13, color: '#64748b', lineHeight: 1.5 }}>

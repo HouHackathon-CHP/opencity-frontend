@@ -32,11 +32,12 @@ import {
   X,
 } from 'lucide-react';
 import * as maplibregl from 'maplibre-gl';
-import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
+import { PublicModeBanner } from '../components/PublicModeBanner';
 import { canManage } from '../lib/permissions';
 import { Pagination } from '../components/Pagination';
 import {
@@ -49,6 +50,8 @@ import {
   type FacilityInput,
   type FacilitySummary,
 } from '../lib/api';
+import { DirectionsPanel } from '../components/DirectionsPanel';
+import { useLiveUser } from '../lib/useLiveUser';
 
 const POSITRON_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 const ITEMS_PER_PAGE = 10;
@@ -256,7 +259,6 @@ export function EducationPage() {
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const userMarkerRef = useRef<Marker | null>(null);
   const hoverPopupRef = useRef<maplibregl.Popup | null>(null);
 
   const facilitiesRef = useRef<FacilitySummary[]>([]);
@@ -481,6 +483,19 @@ export function EducationPage() {
 
   const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
   const [districts, setDistricts] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (activeCategory === 'all' && !query.trim() && selectedDistrict === 'all' && facilities.length > 0) {
+      setCategoryCounts((prev) => {
+        if (Object.keys(prev).length > 1) return prev;
+        const counts: Record<string, number> = { all: facilities.length };
+        facilities.forEach((f) => {
+          counts[f.category] = (counts[f.category] || 0) + 1;
+        });
+        return counts;
+      });
+    }
+  }, [facilities, activeCategory, query, selectedDistrict]);
 
   useEffect(() => {
     getFacilityCategories(token)
@@ -718,7 +733,7 @@ export function EducationPage() {
           .setLngLat(coords)
           .setHTML(
             `<div style="font-family: inherit; font-size: 12px; padding: 3px 6px; max-width: 240px;">
-              <div style="font-weight: 750; color: ${meta.color}; margin-bottom: 2px;">${p.name || ''}</div>
+              <div style="font-weight: 600; color: ${meta.color}; margin-bottom: 2px;">${p.name || ''}</div>
               <div style="font-size: 11px; color: #64748b; margin-bottom: 2px;">${meta.label} • ${p.district || ''}</div>
               ${p.level ? `<div style="font-size: 10.5px; color: #475569;">⭐ ${p.level}</div>` : ''}
               ${p.operator_type ? `<div style="font-size: 10px; color: #94a3b8;">${p.operator_type}</div>` : ''}
@@ -754,24 +769,7 @@ export function EducationPage() {
     syncMapSource(facilities, selectedId);
   }, [facilities, selectedId, syncMapSource]);
 
-  useEffect(() => {
-    if (!mapRef.current || !userLocation) return;
-    if (!userMarkerRef.current) {
-      const el = document.createElement('div');
-      el.className = 'user-gps-marker';
-      el.style.width = '18px';
-      el.style.height = '18px';
-      el.style.borderRadius = '50%';
-      el.style.backgroundColor = '#2563eb';
-      el.style.border = '3px solid #ffffff';
-      el.style.boxShadow = '0 0 12px rgba(37, 99, 235, 0.7)';
-      userMarkerRef.current = new maplibregl.Marker({ element: el })
-        .setLngLat([userLocation.lng, userLocation.lat])
-        .addTo(mapRef.current);
-    } else {
-      userMarkerRef.current.setLngLat([userLocation.lng, userLocation.lat]);
-    }
-  }, [userLocation]);
+  useLiveUser(mapRef, userLocation, setUserLocation);
 
   const educationTabs = [
     { key: 'all', label: 'Tất cả Giáo dục', icon: GraduationCap, color: '#4f46e5', bg: '#eef2ff' },
@@ -886,6 +884,14 @@ export function EducationPage() {
         </div>
       )}
 
+      <PublicModeBanner
+        summary={
+          (categoryCounts.all ?? facilities.length) > 0
+            ? `Tra cứu ${(categoryCounts.all ?? facilities.length).toLocaleString('vi-VN')} trường học, Đại học & cơ sở giáo dục tại Hà Nội`
+            : 'Tra cứu mạng lưới trường học, Đại học & cơ sở giáo dục tại Hà Nội'
+        }
+      />
+
       {/* Main Container */}
       <div className="bus-container page-width">
         {/* Category Tabs */}
@@ -920,7 +926,7 @@ export function EducationPage() {
                     ? {
                       color: tab.color,
                       borderBottomColor: tab.color,
-                      fontWeight: 750,
+                      fontWeight: 600,
                       textShadow: `0 0 10px ${tab.color}33`,
                     }
                     : {}),
@@ -984,7 +990,7 @@ export function EducationPage() {
 
               {districts.length > 0 && (
                 <div className="filter-district-row">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 700, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 600, color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>
                     <MapPin size={15} style={{ color: '#4f46e5', flexShrink: 0 }} />
                     <span>Khu vực:</span>
                   </div>
@@ -1033,7 +1039,7 @@ export function EducationPage() {
                         border: '1px solid ' + (isKwActive ? '#4f46e5' : 'var(--color-border)'),
                         borderRadius: 8,
                         cursor: 'pointer',
-                        fontWeight: 650,
+                        fontWeight: 600,
                         boxShadow: isKwActive ? '0 2px 10px rgba(79, 70, 229, 0.4)' : 'none',
                         transition: 'all 0.15s ease',
                       }}
@@ -1102,7 +1108,7 @@ export function EducationPage() {
                         </div>
 
                         {item.distance_km !== undefined && item.distance_km !== null && (
-                          <span style={{ fontSize: 11, fontWeight: 700, color: '#2563eb', display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
+                          <span style={{ fontSize: 11, fontWeight: 600, color: '#2563eb', display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
                             <Navigation size={11} />
                             <span>{item.distance_km} km</span>
                           </span>
@@ -1206,7 +1212,7 @@ export function EducationPage() {
                       marginLeft: 6,
                       padding: '3px 10px',
                       fontSize: '11px',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       background: '#e0f2fe',
                       color: '#0369a1',
                       border: '1px solid #bae6fd',
@@ -1338,7 +1344,7 @@ export function EducationPage() {
                         padding: '2px 8px',
                         borderRadius: 4,
                         fontSize: 11,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         background: CATEGORIES[selectedFacility.category]?.bg || '#eef2ff',
                         color: CATEGORIES[selectedFacility.category]?.color || '#4f46e5',
                       }}
@@ -1359,22 +1365,22 @@ export function EducationPage() {
                     )}
 
                     {selectedFacility.distance_km !== undefined && selectedFacility.distance_km !== null && (
-                      <span style={{ fontSize: 11, color: '#2563eb', fontWeight: 700, marginLeft: 'auto', paddingRight: 24 }}>
+                      <span style={{ fontSize: 11, color: '#2563eb', fontWeight: 600, marginLeft: 'auto', paddingRight: 24 }}>
                         Cách bạn {selectedFacility.distance_km} km
                       </span>
                     )}
                   </div>
 
-                  <h3 style={{ fontSize: 17, fontWeight: 800, color: '#0f172a', margin: '0 0 4px 0' }}>
+                  <h3 style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-text-main, #0f172a)', margin: '0 0 4px 0' }}>
                     {selectedFacility.name}
                   </h3>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#475569', fontSize: 12.5, marginBottom: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-text-secondary, #475569)', fontSize: 12.5, marginBottom: 8 }}>
                     <MapPin size={14} color="#94a3b8" style={{ flexShrink: 0 }} />
                     <span>{selectedFacility.address} ({selectedFacility.district})</span>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 12, color: '#475569', marginBottom: 10, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 12, color: 'var(--color-text-secondary, #475569)', marginBottom: 10, flexWrap: 'wrap' }}>
                     <span>🕒 {selectedFacility.opening_hours || '07:30 - 17:30'}</span>
 
                     {selectedFacility.phone && (
@@ -1382,7 +1388,7 @@ export function EducationPage() {
                         href={`tel:${selectedFacility.phone}`}
                         style={{
                           color: '#0284c7',
-                          fontWeight: 650,
+                          fontWeight: 600,
                           textDecoration: 'none',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -1395,27 +1401,13 @@ export function EducationPage() {
                   </div>
 
                   {/* Actions */}
-                  <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-                    <a
-                      href={`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=;${selectedFacility.latitude},${selectedFacility.longitude}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn btn-primary"
-                      style={{
-                        flex: 1,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 6,
-                        fontSize: 12.5,
-                        padding: '8px 12px',
-                        textDecoration: 'none',
-                        background: '#4338ca',
-                        borderColor: '#818cf8',
-                      }}
-                    >
-                      <Navigation size={14} /> Chỉ đường (Bản đồ OSM)
-                    </a>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+                    <DirectionsPanel
+                      key={selectedFacility.id}
+                      mapRef={mapRef}
+                      userLocation={userLocation}
+                      destination={{ lat: selectedFacility.latitude, lng: selectedFacility.longitude, name: selectedFacility.name }}
+                    />
 
                     {selectedFacility.phone && (
                       <a
@@ -1464,7 +1456,7 @@ export function EducationPage() {
                 >
                   <GraduationCap size={20} />
                 </div>
-                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#0f172a' }}>
+                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#0f172a' }}>
                   {editingItem ? `Chỉnh sửa: ${editingItem.name}` : 'Thêm trường học / cơ sở đào tạo mới'}
                 </h3>
               </div>

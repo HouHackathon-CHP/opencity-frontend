@@ -17,55 +17,16 @@ export function LogoIcon({ size = 36, className = '' }: { size?: number; classNa
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
-      fill="none"
+      viewBox="166.5 184.5 920 920"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id="oc_nexus_ring" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#2563EB" />
-          <stop offset="50%" stopColor="#06B6D4" />
-          <stop offset="100%" stopColor="#10B981" />
-        </linearGradient>
-        <linearGradient id="oc_nexus_core" x1="20" y1="16" x2="44" y2="48" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#38BDF8" />
-          <stop offset="100%" stopColor="#2563EB" />
-        </linearGradient>
-        <filter id="oc_nexus_glow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#2563EB" floodOpacity="0.3" />
-        </filter>
-      </defs>
-
-      {/* Outer Open Civic Ring (Stylized 'O' and 'C') */}
-      <circle
-        cx="32"
-        cy="32"
-        r="24"
-        stroke="url(#oc_nexus_ring)"
-        strokeWidth="5.5"
-        strokeLinecap="round"
-        strokeDasharray="125 25"
-        transform="rotate(-30 32 32)"
-        filter="url(#oc_nexus_glow)"
-      />
-
-      {/* Inner Civic Gateway Tower */}
       <path
-        d="M32 17L41 26V43C41 44.1 40.1 45 39 45H25C23.9 45 23 44.1 23 43V26L32 17Z"
-        fill="url(#oc_nexus_core)"
+        fill="#1652E6"
+        d="M453 207 L697 207 L552 475 L303 357Z M758 207 L803 207 L999 404 L999 672 L991 691 L602 495Z M255 404 L568 560 L477 657 L255 658Z M273 720 L476 718 L476 966Z M640 598 L952 752 L670 1080 L662 1083 L578 1083 L570 1078 L541 1043 L541 695Z"
       />
-
-      {/* Gateway Portal Opening Arch */}
-      <path
-        d="M28 45V34C28 31.8 29.8 30 32 30C34.2 30 36 31.8 36 34V45"
-        fill="#0B132B"
-        opacity="0.95"
-      />
-
-      {/* Real-time Civic Pulse Indicator */}
-      <circle cx="32" cy="24" r="2.5" fill="#34D399" />
+      <circle fill="#0BDC88" cx="809.5" cy="420.5" r="85" />
     </svg>
   );
 }
