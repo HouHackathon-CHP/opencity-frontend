@@ -26,11 +26,13 @@ import {
   Image as ImageIcon,
   LoaderCircle,
   MapPin,
+  Mic,
   Plus,
   RefreshCw,
   Search,
   Send,
   Sparkles,
+  Square,
   Shield,
   ShieldAlert,
   ShieldCheck,
@@ -41,11 +43,64 @@ import {
 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
+import { UrgencyReview } from '../components/UrgencyReview';
 import { rolesOf, unitOf } from '../lib/auth';
 import { canDispatch, canManage } from '../lib/permissions';
-import { ApiError, downloadAttachment, reportStates, request, type Report, type TriageSuggestion } from '../lib/api';
+import { ApiError, downloadAttachment, reportStates, request, type Report, type TriageSuggestion, type DuplicateReview } from '../lib/api';
 
 const types = ['Hạ tầng', 'Môi trường', 'Giao thông', 'Chiếu sáng', 'Cây xanh', 'Khác'];
+
+const photoCheckLabels: Record<NonNullable<Report['photo_check']>['status'], string> = {
+  pending: 'Đang đối chiếu ảnh với mô tả…',
+  supports: 'Ảnh có dấu hiệu phù hợp với sự cố chính được báo.',
+  mismatch: 'Ảnh có chi tiết chưa khớp với mô tả phản ánh.',
+  insufficient: 'Ảnh chưa cho thấy đủ dấu hiệu để đối chiếu sự cố chính.',
+  unavailable: 'Hiện chưa thể kiểm tra ảnh.',
+};
+
+async function encodeWav16kMono(blob: Blob): Promise<Blob> {
+  const audioCtx = new AudioContext();
+  try {
+    const decoded = await audioCtx.decodeAudioData(await blob.arrayBuffer());
+    const targetRate = 16000;
+    const frameCount = Math.max(1, Math.ceil(decoded.duration * targetRate));
+    const offline = new OfflineAudioContext(1, frameCount, targetRate);
+    const source = offline.createBufferSource();
+    source.buffer = decoded;
+    source.connect(offline.destination);
+    source.start(0);
+    const rendered = await offline.startRendering();
+    const samples = rendered.getChannelData(0);
+
+    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buffer);
+    const writeAscii = (offset: number, value: string) => {
+      for (let i = 0; i < value.length; i += 1) {
+        view.setUint8(offset + i, value.charCodeAt(i));
+      }
+    };
+    writeAscii(0, 'RIFF');
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeAscii(8, 'WAVE');
+    writeAscii(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, targetRate, true);
+    view.setUint32(28, targetRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeAscii(36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+    for (let i = 0; i < samples.length; i += 1) {
+      const clamped = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(44 + i * 2, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+    }
+    return new Blob([buffer], { type: 'audio/wav' });
+  } finally {
+    await audioCtx.close().catch(() => undefined);
+  }
+}
 const unitNames: Record<string, string> = {
   infrastructure: 'Hạ tầng & chiếu sáng',
   environment: 'Môi trường & cây xanh',
@@ -189,6 +244,11 @@ export function ReportsPage() {
   const selectedIdRef = useRef(selectedId);
   selectedIdRef.current = selectedId;
   const [detail, setDetail] = useState<Report | null>(null);
+  const [checkingPhoto, setCheckingPhoto] = useState(false);
+  const canRequestPhotoCheck = detail?.photo_check_enabled === true && detail.attachment_ids.length > 0
+    && (!detail.photo_check || detail.photo_check.status === 'unavailable');
+  const pendingPhotoReport = detail?.id === selectedId && detail?.photo_check?.status === 'pending'
+    ? detail.id : null;
   const [showForm, setShowForm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -223,6 +283,24 @@ export function ReportsPage() {
   // Search & filter
   const [searchQuery, setSearchQuery] = useState('');
   const [stateFilter, setStateFilter] = useState<'all' | 'submitted' | 'triaged' | 'assigned' | 'resolved' | 'overdue'>('all');
+  const [priorityFilter, setPriorityFilter] = useState<'all' | 'high' | 'normal' | 'low' | 'duplicate'>('all');
+  const [duplicateReviews, setDuplicateReviews] = useState<Record<string, Record<string, boolean>>>({});
+  const [dupSaving, setDupSaving] = useState(false);
+
+  // Sync initial duplicate reviews from loaded reports
+  useEffect(() => {
+    if (reports.length > 0) {
+      setDuplicateReviews((prev) => {
+        const next = { ...prev };
+        for (const r of reports) {
+          if (r.duplicate_reviews && Object.keys(r.duplicate_reviews).length > 0) {
+            next[r.id] = { ...(next[r.id] || {}), ...r.duplicate_reviews };
+          }
+        }
+        return next;
+      });
+    }
+  }, [reports]);
 
   // Form states
   const [title, setTitle] = useState('');
@@ -232,6 +310,81 @@ export function ReportsPage() {
   const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+
+  // Voice AI states
+  const [isRecording, setIsRecording] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+
+  const startVoiceRecording = async () => {
+    if (!token) return;
+    setError('');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+      audioChunksRef.current = [];
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        const rawBlob = new Blob(audioChunksRef.current, { type: mediaRecorder.mimeType || 'audio/webm' });
+        if (rawBlob.size < 500) return;
+
+        setIsTranscribing(true);
+        setError('');
+        try {
+          const wavBlob = await encodeWav16kMono(rawBlob);
+          const form = new FormData();
+          form.append('audio', wavBlob, 'recording.wav');
+          const resp = await request<{
+            text: string;
+            suggested_title: string;
+            suggested_category: string;
+            suggested_unit: string;
+            urgency: string;
+            duration_seconds: number;
+          }>('/api/opencity/reports/voice-transcribe', token, {
+            method: 'POST',
+            body: form,
+          });
+
+          if (resp.text && resp.text.trim()) {
+            setDescription((prev) => (prev ? `${prev}\n${resp.text}` : resp.text));
+            if (!title.trim() && resp.suggested_title) {
+              setTitle(resp.suggested_title);
+            }
+            if (resp.suggested_category && types.includes(resp.suggested_category)) {
+              setCategory(resp.suggested_category);
+            }
+            setNotice(`🎙️ PhoWhisper đã nhận dạng: "${resp.text.slice(0, 60)}..." (Gợi ý lĩnh vực: ${resp.suggested_category})`);
+          }
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Không thể nhận diện giọng nói.');
+        } finally {
+          setIsTranscribing(false);
+        }
+      };
+
+      mediaRecorder.start();
+      setIsRecording(true);
+    } catch {
+      setError('Không thể mở micro. Vui lòng cấp quyền truy cập microphone trên trình duyệt.');
+    }
+  };
+
+  const stopVoiceRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+    }
+  };
 
   useEffect(() => {
     if (!photo) {
@@ -264,8 +417,9 @@ export function ReportsPage() {
       if (!token) return;
       try {
         const item = await request<Report>(`/api/opencity/reports/${encodeURIComponent(id)}`, token);
-        setDetail(item);
+        if (selectedIdRef.current === id) setDetail(item);
       } catch (cause) {
+        if (selectedIdRef.current !== id) return;
         if (cause instanceof ApiError && cause.status === 404) {
           setDetail(null);
           void refresh();
@@ -275,6 +429,32 @@ export function ReportsPage() {
     },
     [token, refresh],
   );
+
+  useEffect(() => {
+    if (!pendingPhotoReport || !token) return;
+    const path = `/api/opencity/reports/${encodeURIComponent(pendingPhotoReport)}`;
+    const controller = new AbortController();
+    let timer = window.setTimeout(poll, 5000);
+    async function poll() {
+      try {
+        const latest = await request<Report>(path, token, { signal: controller.signal });
+        if (controller.signal.aborted || selectedIdRef.current !== latest.id) return;
+        if (latest.photo_check?.status !== 'pending') {
+          setDetail((current) => current?.id === latest.id && current.photo_check?.status === 'pending'
+            ? { ...current, photo_check: latest.photo_check } : current);
+          return;
+        }
+        timer = window.setTimeout(poll, 5000);
+      } catch (cause) {
+        if (controller.signal.aborted || (cause instanceof ApiError && [401, 403, 404].includes(cause.status))) return;
+        timer = window.setTimeout(poll, 15000);
+      }
+    }
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [pendingPhotoReport, token]);
 
   const loadTriage = useCallback(async (id: string) => {
     if (!token || !isDispatcher) return;
@@ -289,6 +469,95 @@ export function ReportsPage() {
     }
   }, [token, isDispatcher]);
 
+  const loadDuplicateReviews = useCallback(async (id: string) => {
+    if (!token || !isDispatcher) return;
+    try {
+      const items = await request<DuplicateReview[]>(
+        `/api/opencity/reports/${encodeURIComponent(id)}/duplicate-reviews`, token);
+      const revMap: Record<string, boolean> = {};
+      for (const item of items) {
+        revMap[item.similar_report_id] = item.is_duplicate;
+      }
+      setDuplicateReviews((prev) => ({ ...prev, [id]: revMap }));
+    } catch {
+      // ignore
+    }
+  }, [token, isDispatcher]);
+
+  async function reviewDuplicate(reportId: string, similarId: string, action: 'merge' | 'distinct' | 'undo') {
+    if (!token || !isDispatcher || dupSaving || selectedIdRef.current !== reportId) return;
+    const isDup = action === 'merge';
+    const relatedReport = reports.find((report) => report.id === similarId);
+    const sourceReport = detail?.id === reportId ? detail : null;
+    if (action !== 'undo' && (!sourceReport?.updated_at || !relatedReport?.updated_at)) {
+      setError('Cần tải cả hai hồ sơ trước khi xác nhận trùng lặp.');
+      return;
+    }
+
+    setDupSaving(true);
+    setError('');
+    try {
+      await request<DuplicateReview>(
+        `/api/opencity/reports/${encodeURIComponent(reportId)}/duplicate-reviews`,
+        token,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            similar_report_id: similarId,
+            is_duplicate: isDup,
+            merge: isDup,
+            ...(action !== 'undo' && {
+              source_updated_at: sourceReport?.updated_at,
+              similar_updated_at: relatedReport?.updated_at,
+            }),
+          }),
+        }
+      );
+      setDuplicateReviews((prev) => ({
+        ...prev,
+        [reportId]: { ...(prev[reportId] || {}), [similarId]: isDup },
+        [similarId]: { ...(prev[similarId] || {}), [reportId]: isDup },
+      }));
+      if (!isDup) {
+        setTriage((prev) => prev?.report_id === reportId
+          ? { ...prev, similar: prev.similar.filter((candidate) => candidate.id !== similarId) }
+          : prev);
+      }
+      if (isDup) {
+        if (selectedIdRef.current === reportId) {
+          if (relatedReport?.assigned_unit) setDispatchUnit(relatedReport.assigned_unit);
+          setDispatchNote(`Đã gộp xử lý cùng hồ sơ #${similarId.slice(0, 8).toUpperCase()} (Trùng lặp sự cố).`);
+        }
+        setNotice(`Đã gộp phản ánh #${reportId.slice(0, 8).toUpperCase()} theo hồ sơ #${similarId.slice(0, 8).toUpperCase()}.`);
+      } else {
+        setNotice(`Đã loại bỏ cặp phản ánh #${reportId.slice(0, 8).toUpperCase()} và #${similarId.slice(0, 8).toUpperCase()} khỏi danh sách trùng lặp.`);
+      }
+      setReports((prev) => prev.map((r) => {
+        if (r.id === reportId || r.id === similarId) {
+          const otherId = r.id === reportId ? similarId : reportId;
+          const updatedReviews = { ...(r.duplicate_reviews || {}), [otherId]: isDup };
+          const hasConfirmed = Object.values(updatedReviews).some(Boolean);
+          const hasActiveDup = isDup ? true : Boolean(r.has_duplicate && Object.entries(updatedReviews).some(([k, v]) => k !== otherId && v !== false));
+          return {
+            ...r,
+            duplicate_confirmed: hasConfirmed,
+            duplicate_reviews: updatedReviews,
+            has_duplicate: hasActiveDup,
+          };
+        }
+        return r;
+      }));
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 409 && selectedIdRef.current === reportId) {
+        await Promise.all([refresh(), loadDetail(reportId)]);
+      }
+      setError(cause instanceof Error ? cause.message : 'Không lưu được xác nhận trùng lặp.');
+    } finally {
+      setDupSaving(false);
+    }
+  }
+
   useEffect(() => {
     void refresh();
   }, [refresh]);
@@ -297,12 +566,36 @@ export function ReportsPage() {
     if (selectedId) {
       void loadDetail(selectedId);
       setTriage(null);
-      if (isDispatcher) void loadTriage(selectedId);
+      if (isDispatcher) {
+        void loadTriage(selectedId);
+        void loadDuplicateReviews(selectedId);
+      }
     } else {
       setDetail(null);
       setTriage(null);
     }
-  }, [selectedId, loadDetail, loadTriage, isDispatcher]);
+  }, [selectedId, loadDetail, loadTriage, loadDuplicateReviews, isDispatcher]);
+
+  async function requestPhotoCheck() {
+    if (!detail || !token || !canRequestPhotoCheck || checkingPhoto) return;
+    const id = detail.id;
+    setCheckingPhoto(true);
+    setError('');
+    try {
+      const photo_check = await request<NonNullable<Report['photo_check']>>(
+        `/api/opencity/reports/${encodeURIComponent(id)}/photo-check`, token, { method: 'POST' });
+      if (selectedIdRef.current === id) {
+        setDetail((current) => current?.id === id ? { ...current, photo_check } : current);
+      }
+    } catch (cause) {
+      if (selectedIdRef.current === id) {
+        setError(cause instanceof ApiError && cause.status === 503 ? 'Dịch vụ kiểm tra ảnh hiện chưa sẵn sàng.'
+          : cause instanceof Error ? cause.message : 'Không thể yêu cầu kiểm tra ảnh.');
+      }
+    } finally {
+      setCheckingPhoto(false);
+    }
+  }
 
   async function generateTriage() {
     if (!detail || !token || !isDispatcher || triageBusy) return;
@@ -457,11 +750,34 @@ export function ReportsPage() {
     );
   }
 
+  // Priority & Duplicate counts
+  const priorityCounts = useMemo(() => {
+    const baseReports = reports.filter((item) => {
+      if (stateFilter === 'overdue') return isOverdue(item);
+      if (stateFilter !== 'all') return item.state === stateFilter;
+      return true;
+    });
+    return {
+      all: baseReports.length,
+      high: baseReports.filter((r) => r.urgency === 'high').length,
+      normal: baseReports.filter((r) => r.urgency === 'normal').length,
+      low: baseReports.filter((r) => r.urgency === 'low').length,
+      duplicate: baseReports.filter((r) => r.has_duplicate || (r.top_similarity && r.top_similarity >= 0.50)).length,
+    };
+  }, [reports, stateFilter]);
+
   // Filtered reports
   const filteredReports = useMemo(() => {
     return reports.filter((item) => {
       if (stateFilter === 'overdue' && !isOverdue(item)) return false;
       if (stateFilter !== 'all' && stateFilter !== 'overdue' && item.state !== stateFilter) return false;
+
+      // Priority & Duplicate sub-filter
+      if (priorityFilter === 'high' && item.urgency !== 'high') return false;
+      if (priorityFilter === 'normal' && item.urgency !== 'normal') return false;
+      if (priorityFilter === 'low' && item.urgency !== 'low') return false;
+      if (priorityFilter === 'duplicate' && !item.has_duplicate && (!item.top_similarity || item.top_similarity < 0.50)) return false;
+
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         return (
@@ -473,7 +789,7 @@ export function ReportsPage() {
       }
       return true;
     });
-  }, [reports, stateFilter, searchQuery]);
+  }, [reports, stateFilter, priorityFilter, searchQuery]);
   const isHandler = Boolean(detail?.assigned_unit && (
     roles.includes('admin') ||
     (roles.includes('reports_operator') && unitOf(user) === detail.assigned_unit)
@@ -727,6 +1043,31 @@ export function ReportsPage() {
                       onChange={(e) => setPhoto(e.target.files?.[0] || null)}
                     />
                   </label>
+
+                  <button
+                    type="button"
+                    className={`media-picker-btn voice-picker ${isRecording ? 'is-recording' : ''}`}
+                    onClick={isRecording ? stopVoiceRecording : startVoiceRecording}
+                    disabled={isTranscribing}
+                    title="Ghi âm tiếng Việt để PhoWhisper chuyển thành văn bản và gợi ý lĩnh vực"
+                  >
+                    {isTranscribing ? (
+                      <>
+                        <LoaderCircle size={18} className="spin" />
+                        <span>AI đang nghe & chuyển thành văn bản…</span>
+                      </>
+                    ) : isRecording ? (
+                      <>
+                        <Square size={18} className="rec-dot-icon" />
+                        <span>🔴 Đang ghi âm… (Bấm để dừng & chuyển chữ)</span>
+                      </>
+                    ) : (
+                      <>
+                        <Mic size={18} />
+                        <span>Nói để nhập tự động (AI Voice)</span>
+                      </>
+                    )}
+                  </button>
                 </div>
 
                 {photoPreview && (
@@ -826,6 +1167,62 @@ export function ReportsPage() {
                 </button>}
               </div>
 
+              {/* Secondary AI Triage & Duplicate sub-filter tabs for dispatchers */}
+              {isDispatcher && (
+                <div className="list-ai-filter-bar">
+                  <div className="ai-filter-header">
+                    <span className="ai-filter-title">
+                      <Sparkles size={13} /> Phân loại & Cảnh báo AI:
+                    </span>
+                  </div>
+                  <div className="ai-filter-chips" role="tablist" aria-label="Lọc theo mức ưu tiên và trùng lặp">
+                    <button
+                      type="button"
+                      className={`ai-chip ${priorityFilter === 'all' ? 'active' : ''}`}
+                      onClick={() => setPriorityFilter('all')}
+                    >
+                      Tất cả ({priorityCounts.all})
+                    </button>
+                    <button
+                      type="button"
+                      className={`ai-chip chip-high ${priorityFilter === 'high' ? 'active' : ''}`}
+                      onClick={() => setPriorityFilter('high')}
+                      title="Gợi ý mức cần chú ý cao"
+                    >
+                      <span className="chip-dot dot-high" />
+                      Cao ({priorityCounts.high})
+                    </button>
+                    <button
+                      type="button"
+                      className={`ai-chip chip-normal ${priorityFilter === 'normal' ? 'active' : ''}`}
+                      onClick={() => setPriorityFilter('normal')}
+                      title="Mức ưu tiên Trung bình"
+                    >
+                      <span className="chip-dot dot-normal" />
+                      Trung bình ({priorityCounts.normal})
+                    </button>
+                    <button
+                      type="button"
+                      className={`ai-chip chip-low ${priorityFilter === 'low' ? 'active' : ''}`}
+                      onClick={() => setPriorityFilter('low')}
+                      title="Mức ưu tiên Thấp"
+                    >
+                      <span className="chip-dot dot-low" />
+                      Thấp ({priorityCounts.low})
+                    </button>
+                    <button
+                      type="button"
+                      className={`ai-chip chip-dup ${priorityFilter === 'duplicate' ? 'active' : ''}`}
+                      onClick={() => setPriorityFilter('duplicate')}
+                      title="Phản ánh có cảnh báo trùng lặp từ AI"
+                    >
+                      <TriangleAlert size={12} />
+                      Trùng lặp ({priorityCounts.duplicate})
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* Items Feed */}
               <div className="report-items-container">
                 {loading && !reports.length ? (
@@ -853,6 +1250,27 @@ export function ReportsPage() {
                         <MapPin size={13} />
                         <span>{report.address}</span>
                       </div>
+
+                      {/* AI Priority & Duplicate Badges */}
+                      {(report.urgency || report.has_duplicate || (report.top_similarity && report.top_similarity >= 0.50)) && (
+                        <div className="item-card-ai-badges">
+                          {report.urgency === 'high' && (
+                            <span className="ai-badge badge-high">🔴 Cao</span>
+                          )}
+                          {report.urgency === 'normal' && (
+                            <span className="ai-badge badge-normal">🟡 Trung bình</span>
+                          )}
+                          {report.urgency === 'low' && (
+                            <span className="ai-badge badge-low">🟢 Thấp</span>
+                          )}
+                          {(report.has_duplicate || (report.top_similarity && report.top_similarity >= 0.50)) && (
+                            <span className={`ai-badge ${report.duplicate_confirmed ? 'badge-dup-confirmed' : 'badge-dup-alert'}`}>
+                              {report.duplicate_confirmed ? '✓ Đã xác nhận trùng' : `⚠️ Trùng ${Math.round((report.top_similarity || 0) * 100)}%`}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
                       <div className="item-card-footer">
                         <span className="item-time">
                           <Clock3 size={12} />
@@ -899,17 +1317,37 @@ export function ReportsPage() {
                     <StatusPill state={detail.state} />
                   </div>
 
+                  {isDispatcher && detail.id === selectedId && (
+                    <div className="officer-action-panel triage-officer-panel">
+                      <UrgencyReview
+                        key={`${detail.id}:${detail.updated_at}`}
+                        reportId={detail.id}
+                        sourceUpdatedAt={detail.updated_at}
+                        token={token}
+                        onStale={() => void loadDetail(detail.id)}
+                      />
+                    </div>
+                  )}
+
                   {isDispatcher && detail.state !== 'resolved' && (
                     <div className="officer-action-panel triage-officer-panel">
                       <section className="triage-panel" aria-label="Gợi ý phân luồng">
                         <div className="triage-panel-heading">
-                          <div><Sparkles size={18} /><strong>Gợi ý phân luồng</strong></div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <Sparkles size={18} />
+                            <strong>Gợi ý phân luồng AI</strong>
+                            {activeTriage?.model_version && (
+                              <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '12px', background: '#f3f4f6', color: '#4b5563', fontWeight: 600 }}>
+                                {activeTriage.model_version}
+                              </span>
+                            )}
+                          </div>
                           <button type="button" className="btn-outline" onClick={() => void generateTriage()}
                             disabled={triageBusy || busy}>
                             {triageBusy ? 'Đang phân tích…' : activeTriage ? 'Phân tích lại' : 'Phân tích phản ánh'}
                           </button>
                         </div>
-                        <p>Mô hình Naive Bayes nội bộ phân tích văn bản; cán bộ xác nhận hoặc sửa đơn vị và tự đặt hạn xử lý. Ảnh chưa được phân tích.</p>
+                        <p>Gợi ý dựa trên nội dung phản ánh. Cán bộ xác nhận đơn vị và đặt hạn xử lý.</p>
                         {activeTriage && <>
                           {activeTriage.stale && <p className="triage-warning">Nội dung phản ánh đã thay đổi. Hãy phân tích lại để dùng gợi ý.</p>}
                           {activeTriage.reviewed_unit && <p className="triage-review">Đã phân công cho {unitNames[activeTriage.reviewed_unit] || activeTriage.reviewed_unit} · {activeTriage.matched ? 'theo gợi ý' : 'cán bộ đã điều chỉnh gợi ý'}</p>}
@@ -924,13 +1362,133 @@ export function ReportsPage() {
                           </div>
                           <p>Mức cần chú ý chỉ là gợi ý từ văn bản; cán bộ kiểm tra thực tế và đặt hạn xử lý.</p>
                           {activeTriage.signals.length === 0 && <p className="triage-warning">Không đủ tín hiệu văn bản để chọn đơn vị; chuyển về tiếp nhận chung để cán bộ kiểm tra.</p>}
-                          {activeTriage.signals.length > 0 && <p>Tín hiệu văn bản: {activeTriage.signals.join(', ')}</p>}
-                          {activeTriage.similar.length > 0 && <div className="triage-duplicates">
-                            <strong>Phản ánh có nội dung tương tự</strong>
-                            {activeTriage.similar.map((item) => <Link key={item.id} to={`/reports?report=${encodeURIComponent(item.id)}`}>
-                              #{item.id.slice(0, 8)} · mức tương đồng {Math.round(item.similarity * 100)}%
-                            </Link>)}
-                          </div>}
+                          {activeTriage.signals.length > 0 && <p>Văn bản tham chiếu: {activeTriage.signals.join(', ')}</p>}
+                          {activeTriage.similar.length > 0 && (
+                            <div className="triage-duplicate-review-box">
+                              <div className="duplicate-review-box-header">
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                                  <TriangleAlert size={16} color="#d97706" />
+                                  <strong>Kiểm tra & Xác nhận Trùng Lặp AI ({activeTriage.similar.length})</strong>
+                                </div>
+                                <span style={{ fontSize: '11px', color: '#64748b' }}>
+                                  Nội dung, vị trí và thời gian
+                                </span>
+                              </div>
+                              <p style={{ margin: '2px 0 6px', fontSize: '12px', color: '#64748b' }}>
+                                AI phát hiện các phản ánh có khả năng cùng mô tả một sự cố hiện trường. Cán bộ điều phối đối chiếu và tích chọn xác nhận bên dưới:
+                              </p>
+
+                              <div className="duplicate-candidate-list">
+                                {activeTriage.similar.map((item) => {
+                                  const cand = reports.find((r) => r.id === item.id);
+                                  const isConfirmed = Boolean(duplicateReviews[detail.id]?.[item.id]);
+                                  const simPercent = Math.round(item.similarity * 100);
+
+                                  return (
+                                    <div key={item.id} className={`duplicate-candidate-card ${isConfirmed ? 'is-confirmed' : ''}`}>
+                                      <div className="candidate-header">
+                                        <div className="candidate-title-row">
+                                          <span className="candidate-id-tag">#{item.id.slice(0, 8).toUpperCase()}</span>
+                                          <strong className="candidate-title">{cand?.title || `Hồ sơ #${item.id.slice(0, 8)}`}</strong>
+                                        </div>
+                                        <div className="candidate-similarity-pill">
+                                          <span style={{ fontWeight: 700, color: simPercent >= 75 ? '#dc2626' : '#d97706' }}>
+                                            Điểm tương đồng {simPercent}/100
+                                          </span>
+                                        </div>
+                                      </div>
+
+                                      {cand && (
+                                        <div className="candidate-meta-row">
+                                          <span><MapPin size={11} /> {cand.address}</span>
+                                          <span><Clock3 size={11} /> {formatDate(cand.created_at)}</span>
+                                          <StatusPill state={cand.state} />
+                                        </div>
+                                      )}
+
+                                      {cand?.description && (
+                                        <div className="candidate-desc-preview">
+                                          <small>Nội dung hiện trạng hồ sơ đối chiếu:</small>
+                                          <p>"{cand.description}"</p>
+                                        </div>
+                                      )}
+
+                                      {/* Controls for Dispatcher: Đúng thì Gộp, Không đúng thì Bỏ khỏi list trùng */}
+                                      <div className="candidate-review-controls">
+                                        {isConfirmed ? (
+                                          <div className="candidate-confirmed-box">
+                                            <div className="confirmed-status-text">
+                                              <CheckCircle2 size={16} color="#059669" />
+                                              <span>ĐÃ GỘP VÀO HỒ SƠ #{item.id.slice(0, 8).toUpperCase()}</span>
+                                            </div>
+                                            <div className="confirmed-actions">
+                                              <Link
+                                                to={`/reports?report=${encodeURIComponent(item.id)}`}
+                                                className="btn-candidate-view"
+                                              >
+                                                <ExternalLink size={12} /> Xem hồ sơ gốc
+                                              </Link>
+                                              <button
+                                                type="button"
+                                                className="btn-candidate-undo"
+                                                disabled={dupSaving}
+                                                onClick={() => void reviewDuplicate(detail.id, item.id, 'undo')}
+                                                title="Hủy gộp / Bỏ trùng"
+                                              >
+                                                Hoàn tác
+                                              </button>
+                                              <button
+                                                type="button"
+                                                className="btn-candidate-reject"
+                                                disabled={dupSaving || !cand}
+                                                onClick={() => void reviewDuplicate(detail.id, item.id, 'distinct')}
+                                              >
+                                                Xác nhận khác sự cố
+                                              </button>
+                                            </div>
+                                          </div>
+                                        ) : (
+                                          <div className="candidate-action-buttons">
+                                            <div className="candidate-actions-left">
+                                              <Link
+                                                to={`/reports?report=${encodeURIComponent(item.id)}`}
+                                                className="btn-candidate-view"
+                                                title="Mở hồ sơ đối chiếu chi tiết"
+                                              >
+                                                <ExternalLink size={12} /> Xem hồ sơ gốc
+                                              </Link>
+                                            </div>
+
+                                            <div className="candidate-actions-right">
+                                              <button
+                                                type="button"
+                                                className="btn-candidate-reject"
+                                                disabled={dupSaving || !cand}
+                                                onClick={() => void reviewDuplicate(detail.id, item.id, 'distinct')}
+                                                title="Không phải trùng lặp: Bỏ cả 2 khỏi danh sách trùng"
+                                              >
+                                                <X size={14} /> Khác sự cố
+                                              </button>
+
+                                              <button
+                                                type="button"
+                                                className="btn-candidate-merge"
+                                                disabled={dupSaving || !cand}
+                                                onClick={() => void reviewDuplicate(detail.id, item.id, 'merge')}
+                                                title="Xác nhận đúng là phản ánh trùng và gộp xử lý"
+                                              >
+                                                <CheckCircle2 size={14} /> Đúng là trùng - Gộp hồ sơ
+                                              </button>
+                                            </div>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
                         </>}
                       </section>
                       <form onSubmit={submitDispatch} className="report-create-form">
@@ -1105,6 +1663,24 @@ export function ReportsPage() {
                         ))}
                       </div>
                     </div>
+                  )}
+
+                  {(detail.photo_check || canRequestPhotoCheck) && (
+                    <section className="detail-section-block" aria-label="Đối chiếu ảnh bằng AI">
+                      <h4 className="section-block-title">Đối chiếu ảnh bằng AI</h4>
+                      {detail.photo_check && (
+                        <div className="detail-body-text" role="status" aria-atomic="true">
+                          <strong>{photoCheckLabels[detail.photo_check.status]}</strong>
+                          {detail.photo_check.evidence && <p>{detail.photo_check.evidence}</p>}
+                        </div>
+                      )}
+                      {canRequestPhotoCheck && (
+                        <button type="button" className="btn-outline" disabled={checkingPhoto}
+                          onClick={() => void requestPhotoCheck()}>
+                          {checkingPhoto ? 'Đang gửi yêu cầu…' : detail.photo_check ? 'Kiểm tra lại ảnh' : 'Kiểm tra ảnh'}
+                        </button>
+                      )}
+                    </section>
                   )}
 
                   {/* Audit Trail Timeline */}

@@ -29,6 +29,11 @@ export type Report = {
   latitude: number | null;
   longitude: number | null;
   attachment_ids: string[];
+  photo_check_enabled?: boolean;
+  photo_check?: {
+    status: 'pending' | 'supports' | 'mismatch' | 'insufficient' | 'unavailable';
+    evidence?: string;
+  } | null;
   created_by: string;
   created_at: string;
   updated_at: string;
@@ -39,6 +44,22 @@ export type Report = {
     actor: string; created_at: string; from_unit?: string | null; to_unit?: string | null; note?: string | null
   }[];
   warnings?: string[];
+  urgency?: 'high' | 'normal' | 'low' | null;
+  suggested_unit?: string | null;
+  has_duplicate?: boolean;
+  top_similarity?: number;
+  similar_count?: number;
+  duplicate_confirmed?: boolean;
+  duplicate_reviews?: Record<string, boolean>;
+};
+
+export type DuplicateReview = {
+  id: string;
+  report_id: string;
+  similar_report_id: string;
+  is_duplicate: boolean;
+  reviewed_by: string;
+  reviewed_at: string;
 };
 
 export type ReportsDashboard = {
