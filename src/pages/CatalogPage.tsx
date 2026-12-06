@@ -1215,7 +1215,7 @@ export function CatalogPage() {
               <span className="gm-kpi-tag">
                 {reportsSummary
                   ? `${reportsSummary.counts.new + reportsSummary.counts.in_progress} đang xử lý`
-                  : 'PhoBERT AI'}
+                  : 'E5 AI'}
               </span>
             </div>
             <div className="gm-kpi-value">
