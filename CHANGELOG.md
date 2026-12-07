@@ -7,6 +7,10 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 
 ## Chưa phát hành
 
+### Tài liệu kiến trúc runtime
+
+- Đồng bộ mô hình core headless, gói khai báo tùy chọn và ứng dụng chuyên ngành có code riêng; mô tả BPMN, quét tệp, giao diện gói, kiểm thử và giới hạn hiện tại.
+
 ### Ứng dụng nghiệp vụ
 
 - Trang `/apps` đọc form khai báo, tạo hồ sơ, thực hiện task theo quyền và cài gói từ tệp cho quản trị viên.

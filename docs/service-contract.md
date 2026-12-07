@@ -39,12 +39,12 @@ The CI validator rejects duplicate IDs, unknown categories, missing metadata, a 
 
 1. Browser signs in with Keycloak's public `dxos-web` client and PKCE.
 2. Browser sends the access token to `/api/opencity/reports`. Gateway verifies signature, issuer, audience, client and tenant, then routes to the domain backend.
-3. `opencity-backend` validates the field report and creates a `field-report` record in the core data API. The data API owns the record and its change history.
+3. `opencity-backend` validates the field report and image, preflights the image through core `/objects/scan`, then creates a `field-report` record in the core data API. The data API owns the record and its change history.
 4. The backend optionally uploads one image as a tenant-scoped object linked to the record.
 5. The backend starts a `report-handling` workflow instance using the record ID as reference.
 6. A `reports_dispatcher` chooses the responsible unit, deadline and reason through the domain API. The backend advances the core workflow to `assigned` and saves routing/audit data in its persistent database. The assigned `reports_operator` accepts, posts public progress, requests transfer or resolves. The dispatcher can reassign or reject a transfer request. The citizen sees the merged workflow and routing history.
 
-This path proves actual use of every required Layer 1 capability. It is not an official complaint submission channel. The citizen sees only their own records; the dispatcher sees tenant reports; a `reports_operator` sees only explicitly assigned reports for their `unit_id`. Categories suggest a unit but do not grant access. Browser and mobile tokens cannot call generic core data/workflow routes directly. Notifications, moderation, duplicate handling, anti-malware scanning and publication consent are subsequent work.
+This path proves actual use of every required Layer 1 capability. It is not an official complaint submission channel. The citizen sees only their own records; the dispatcher sees tenant reports; a `reports_operator` sees only explicitly assigned reports for their `unit_id`. Categories suggest a unit but do not grant access. Browser and mobile tokens cannot call generic core data/workflow routes directly. In-app notifications and AI-assisted duplicate review are implemented; further publication/moderation policies depend on the domain deployment. ClamAV now scans before storage and the backend preflights report images before record creation.
 
 ## Survey path
 
@@ -58,4 +58,10 @@ A `bulletins_operator` publishes news or an alert through `/api/opencity/bulleti
 
 The report workflow now writes in-app notifications for the citizen, assigned unit and dispatcher. The backend filters unit notices by the current assignment, tracks read state per account and creates one reminder per assignment when a case is within 24 hours of its deadline or overdue. Web polls while open; Android refreshes its inbox when opened. Delivery outside the app requires a separate push service or background worker.
 
-The next common services are WebGIS report view, service registry administration and shared search. These map to H, P and D. AI classification and duplicate suggestions can follow once the operational data and review flow exist; AI suggestions must remain subject to human review.
+Report maps and AI classification/duplicate suggestions are implemented. AI suggestions remain subject to human review. A general runtime service registry and cross-application shared search are future work.
+
+## Declarative workspace and domain UI
+
+`/apps` is a separate Layer 2 shared workspace backed by `/api/apps`, not a runtime mutation of `services/catalog.json`. It renders package forms/cases and permitted tasks. The core enforces tenant, role, ownership and no-self-approval policies. Admin installation accepts JSON manifests/forms/workflows plus referenced BPMN resources. Disabling stops new submissions and retains existing cases; a full uninstall UI is not implemented.
+
+Specialized Layer 3 applications may keep their own UI/backend. Package installation does not load JavaScript or backend executables. Generic forms currently support primitive fields and string choices, not arbitrary relationships or upload fields. BPMN scripts/service tasks are restricted. New report instances run Flowable behind the existing API and expose `workflow_engine` and `sla_escalated`; legacy JSON instances continue to work.
