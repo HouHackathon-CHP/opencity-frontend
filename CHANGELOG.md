@@ -12,6 +12,13 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 - Trang `/apps` đọc form khai báo, tạo hồ sơ, thực hiện task theo quyền và cài gói từ tệp cho quản trị viên.
 - Hiển thị leo thang SLA của phản ánh; thêm kiểm thử trình duyệt qua đăng nhập OIDC và cấu hình build cho stack riêng.
 
+### Kiểm thử
+- add Vitest unit tests; chore(compliance): REUSE/SPDX and community templates - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [2e688b9](https://github.com/HouHackathon-CHP/opencity-frontend/commit/2e688b9ca3d8591674cf74e163799d917d735abf)
+
+### Tài liệu
+- **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [2abc3d1](https://github.com/HouHackathon-CHP/opencity-frontend/commit/2abc3d133cdc601c17e652052c9bf16327ddfc6b)
+## [1.2.2] - 2026-12-06
+
 ### CI/CD
 - **changelog**: only commit the changelog from branch runs - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [bdb27fa](https://github.com/HouHackathon-CHP/opencity-frontend/commit/bdb27fa4ce58a6838a4afae2c25193e0af2e2fba)
 ## [1.2.0] - 2026-12-06
