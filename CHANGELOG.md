@@ -7,16 +7,22 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 
 ## Chưa phát hành
 
-### Ứng dụng nghiệp vụ
-
-- Trang `/apps` đọc form khai báo, tạo hồ sơ, thực hiện task theo quyền và cài gói từ tệp cho quản trị viên.
-- Hiển thị leo thang SLA của phản ánh; thêm kiểm thử trình duyệt qua đăng nhập OIDC và cấu hình build cho stack riêng.
+### Các thay đổi khác
+- Merge pull request #33 from HouHackathon-CHP/dev - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [8947c16](https://github.com/HouHackathon-CHP/opencity-frontend/commit/8947c16f51fecbccf0b21c07af609d2b251cb500)
+- Merge remote-tracking branch 'origin/main' into feature/core-packages-ui - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [04ebf78](https://github.com/HouHackathon-CHP/opencity-frontend/commit/04ebf785d7e4f710b214aabc3256968ca47b32e4)
 
 ### Kiểm thử
 - add Vitest unit tests; chore(compliance): REUSE/SPDX and community templates - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [2e688b9](https://github.com/HouHackathon-CHP/opencity-frontend/commit/2e688b9ca3d8591674cf74e163799d917d735abf)
 
 ### Tài liệu
+- **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [d6df2ad](https://github.com/HouHackathon-CHP/opencity-frontend/commit/d6df2adb35a523272f8249bac73111fcf1f1bab4)
 - **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [2abc3d1](https://github.com/HouHackathon-CHP/opencity-frontend/commit/2abc3d133cdc601c17e652052c9bf16327ddfc6b)
+
+### Đã sửa
+- **test**: stabilize BPMN approval checks and complete SPDX metadata - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [558b462](https://github.com/HouHackathon-CHP/opencity-frontend/commit/558b4625c5b0c4d088015228fbf548451b040cc8)
+
+### Đã thêm
+- add package management UI and traffic simulation - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [0016e0a](https://github.com/HouHackathon-CHP/opencity-frontend/commit/0016e0aa1313b27b263eb3f4c18551534bf6f9db)
 ## [1.2.2] - 2026-12-06
 
 ### CI/CD
