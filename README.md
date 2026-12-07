@@ -4,7 +4,7 @@
 
 <img src="docs/assets/brand/logo-3d.png" alt="OpenCity" width="140">
 
-# OpenCity Web Portal — Layer 3
+# OpenCity Web Portal — Giao diện chung & nghiệp vụ đô thị
 
 **Cổng Dịch vụ Công dân Thông minh & Bảng Điều hành Đô thị trên nền DX-OS**
 
@@ -175,3 +175,20 @@ Phát hành theo giấy phép **Apache License 2.0** — xem [LICENSE](LICENSE),
 
 - **Trang web chính thức:** [https://opencity.id.vn/](https://opencity.id.vn/)
 - **Email hỗ trợ & liên hệ:** `hotro@opencity.id.vn`
+
+## Ứng dụng nghiệp vụ khai báo tại `/apps`
+
+`/apps` dùng API `/api/apps` của core để liệt kê ứng dụng, tự dựng form, tạo hồ sơ, hiển thị lịch sử và task được phép. Admin chọn các tệp `manifest.json`, `forms.json`, `workflows.json` và `.bpmn`, kiểm tra rồi cài gói; có thể ngừng nhận hồ sơ mới. Role được cấp riêng trong Keycloak. Giao diện chưa có BPMN modeler hoặc trường upload chung.
+
+Đây là giao diện dùng chung ở Tầng 2; các trang OpenCity là giao diện chuyên ngành Tầng 3. Catalog `services/catalog.json` vẫn là cấu hình build cho điều hướng đô thị, không phải registry gói runtime. Ứng dụng có backend/frontend riêng tiếp tục dùng API core, không bắt buộc chuyển thành manifest.
+
+Để thử, clone core/backend/frontend cạnh nhau. Trong `dxos-core`:
+
+```powershell
+docker compose --env-file .env.example -p dxos-pnp-test -f compose.yaml -f compose.pnp-test.yaml -f compose.integration-test.yaml up --build -d
+python scripts/smoke_full_stack.py
+```
+
+Web ở `http://localhost:18300/apps`, Gateway `18000`, Keycloak `18081`. Overlay này tắt AI để kiểm tra tích hợp; không thay cho stack AI đầy đủ. Smoke tạo tài khoản demo và dữ liệu thử. Xem [README core](https://github.com/HouHackathon-CHP/dxos-core#readme) cho cấu hình và thông tin demo.
+
+Trong repo frontend, chạy `npm test` (Vitest), `npm run build`, `npm run check:catalog`, `npm run check:licenses`. Sau khi stack đã được seed, cài Chromium bằng `npx playwright install chromium`, rồi `npm run test:e2e`; hoặc đặt `E2E_CHROME_PATH` trỏ Chrome đã cài. Browser tests đăng nhập OIDC thật và tạo dữ liệu thử. API kiểm tra quyền là nguồn quyết định, không phải việc ẩn nút trên UI.

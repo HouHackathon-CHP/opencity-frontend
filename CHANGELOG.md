@@ -7,6 +7,14 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 
 ## Chưa phát hành
 
+### Tài liệu kiến trúc runtime
+
+- Đồng bộ mô hình core headless, gói khai báo tùy chọn và ứng dụng chuyên ngành có code riêng; mô tả BPMN, quét tệp, giao diện gói, kiểm thử và giới hạn hiện tại.
+
+### Ứng dụng nghiệp vụ
+
+- Trang `/apps` đọc form khai báo, tạo hồ sơ, thực hiện task theo quyền và cài gói từ tệp cho quản trị viên.
+- Hiển thị leo thang SLA của phản ánh; thêm kiểm thử trình duyệt qua đăng nhập OIDC và cấu hình build cho stack riêng.
 ### Các thay đổi khác
 - Merge pull request #33 from HouHackathon-CHP/dev - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [8947c16](https://github.com/HouHackathon-CHP/opencity-frontend/commit/8947c16f51fecbccf0b21c07af609d2b251cb500)
 - Merge remote-tracking branch 'origin/main' into feature/core-packages-ui - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [04ebf78](https://github.com/HouHackathon-CHP/opencity-frontend/commit/04ebf785d7e4f710b214aabc3256968ca47b32e4)
