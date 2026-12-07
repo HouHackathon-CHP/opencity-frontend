@@ -27,6 +27,8 @@ export type Report = {
   created_at: string;
   updated_at: string;
   workflow_id: string | null;
+  workflow_engine?: 'json' | 'flowable' | null;
+  sla_escalated?: boolean;
   state: string | null;
   history: {
     action: string; from_state: string | null; to_state: string | null;
@@ -221,6 +223,56 @@ export async function request<T>(path: string, token: string, init: RequestInit 
     throw new ApiError(response.status, detail);
   }
   return response.json() as Promise<T>;
+}
+
+export type TrafficSimulationSummary = {
+  available: boolean;
+  source: string;
+  description: string;
+  record_count: number;
+  lane_count: number;
+  frame_count: number;
+  start_time_sec: number;
+  end_time_sec: number;
+  interval_sec: number;
+  frame_times: number[];
+};
+
+export type TrafficSimulationSegments = {
+  type: 'FeatureCollection';
+  feature_count: number;
+  features: {
+    type: 'Feature';
+    id?: string;
+    geometry: { type: 'LineString'; coordinates: [number, number][] };
+    properties: { lane_id: string };
+  }[];
+};
+
+export type TrafficSimulationFrame = {
+  time_sec: number;
+  requested_time_sec: number;
+  feature_count: number;
+  features: {
+    lane_id: string;
+    speed_kmh: number;
+    sample_count: number;
+    congested_ratio: number;
+    color: string;
+    traffic_level: 'congested' | 'slow' | 'free';
+  }[];
+};
+
+export function getTrafficSimulationSummary(token = ''): Promise<TrafficSimulationSummary> {
+  return request<TrafficSimulationSummary>('/api/opencity/traffic-simulation/summary', token);
+}
+
+export function getTrafficSimulationSegments(token = ''): Promise<TrafficSimulationSegments> {
+  return request<TrafficSimulationSegments>('/api/opencity/traffic-simulation/segments', token);
+}
+
+export function getTrafficSimulationFrame(timeSec: number, token = ''): Promise<TrafficSimulationFrame> {
+  return request<TrafficSimulationFrame>(`/api/opencity/traffic-simulation/frame?time_sec=${timeSec}`, token);
 }
 
 export async function downloadAttachment(reportId: string, objectId: string, token: string): Promise<Blob> {

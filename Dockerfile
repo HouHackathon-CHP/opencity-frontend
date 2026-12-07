@@ -8,6 +8,10 @@ COPY index.html tsconfig.json ./
 COPY src ./src
 COPY public ./public
 COPY services ./services
+ARG VITE_DXOS_API_URL=http://localhost:8000
+ARG VITE_DXOS_AUTHORITY=http://localhost:8081/realms/dxos
+ENV VITE_DXOS_API_URL=$VITE_DXOS_API_URL
+ENV VITE_DXOS_AUTHORITY=$VITE_DXOS_AUTHORITY
 RUN npm run build
 
 FROM nginx:alpine@sha256:54f2a904c251d5a34adf545a72d32515a15e08418dae0266e23be2e18c66fefa

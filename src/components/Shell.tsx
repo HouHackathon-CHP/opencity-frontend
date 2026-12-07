@@ -60,6 +60,7 @@ type NavGroup = {
 };
 
 const PAGE_META: Array<{ match: string; title: string; subtitle: string }> = [
+  { match: '/apps', title: 'Ứng dụng nghiệp vụ', subtitle: 'Hồ sơ và quy trình được cấp quyền' },
   { match: '/admin', title: 'Hệ thống Quản trị', subtitle: 'Cấu hình RBAC, tenant & giám sát DX-OS' },
   { match: '/reports/dashboard', title: 'SLA Dashboard', subtitle: 'Theo dõi tiến độ & hạn xử lý phản ánh' },
   { match: '/reports/map', title: 'Bản đồ Phản ánh', subtitle: 'Phân bố điểm nóng sự cố hiện trường' },
@@ -216,6 +217,7 @@ export function Shell() {
         id: 'overview',
         title: 'Tổng quan',
         items: [
+          { to: '/apps', label: 'Ứng dụng nghiệp vụ', icon: <LayoutGrid size={18} />, visible: true },
           {
             to: '/',
             label: operator ? 'Bảng điều hành' : 'Trung tâm Đô thị',
