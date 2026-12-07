@@ -44,6 +44,7 @@ import { canManage, canOpenFeature, managementOf, type Feature } from './lib/per
 import './style.css';
 
 const CatalogPage = React.lazy(() => import('./pages/CatalogPage').then((module) => ({ default: module.CatalogPage })));
+const PackagesPage = React.lazy(() => import('./pages/PackagesPage').then((module) => ({ default: module.PackagesPage })));
 const ReportsPage = React.lazy(() => import('./pages/ReportsPage').then((module) => ({ default: module.ReportsPage })));
 const ReportsMapPage = React.lazy(() => import('./pages/ReportsMapPage').then((module) => ({ default: module.ReportsMapPage })));
 const ReportsDashboardPage = React.lazy(() => import('./pages/ReportsDashboardPage').then((module) => ({ default: module.ReportsDashboardPage })));
@@ -61,6 +62,7 @@ const CommunityGroupsPage = React.lazy(() => import('./pages/CommunityGroupsPage
 const SocialFeedbackPage = React.lazy(() => import('./pages/SocialFeedbackPage').then((module) => ({ default: module.SocialFeedbackPage })));
 const DigitalWardPage = React.lazy(() => import('./pages/DigitalWardPage').then((module) => ({ default: module.DigitalWardPage })));
 const BusSearchPage = React.lazy(() => import('./pages/BusSearchPage').then((module) => ({ default: module.BusSearchPage })));
+const TrafficSimulationPage = React.lazy(() => import('./pages/TrafficSimulationPage').then((module) => ({ default: module.TrafficSimulationPage })));
 const TourismPage = React.lazy(() => import('./pages/TourismPage').then((module) => ({ default: module.TourismPage })));
 const HealthcarePage = React.lazy(() => import('./pages/HealthcarePage').then((module) => ({ default: module.HealthcarePage })));
 const EducationPage = React.lazy(() => import('./pages/EducationPage').then((module) => ({ default: module.EducationPage })));
@@ -434,6 +436,7 @@ if (window.location.hostname === '127.0.0.1' && window.location.port === '3000')
               <Route path="/auth/callback" element={<AuthCallback />} />
               <Route element={<Shell />}>
                 <Route path="/" element={<HomePage />} />
+                <Route path="/apps" element={<PackagesPage />} />
                 <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
                 <Route path="/hotlines" element={<FeatureRoute feature="hotlines"><HotlinesPage /></FeatureRoute>} />
                 <Route path="/communications" element={<FeatureRoute feature="communications"><CommunicationsPage /></FeatureRoute>} />
@@ -451,6 +454,7 @@ if (window.location.hostname === '127.0.0.1' && window.location.port === '3000')
                 <Route path="/bulletins" element={<FeatureRoute feature="bulletins"><BulletinsPage /></FeatureRoute>} />
                 <Route path="/air-quality" element={<FeatureRoute feature="air_quality"><AirQualityPage /></FeatureRoute>} />
                 <Route path="/bus-search" element={<BusSearchPage />} />
+                <Route path="/traffic-simulation" element={<TrafficSimulationPage />} />
                 <Route path="/bus" element={<Navigate to="/bus-search" replace />} />
                 <Route path="/tourism" element={<TourismPage mode="tourism" />} />
                 <Route path="/heritage" element={<TourismPage mode="heritage" />} />

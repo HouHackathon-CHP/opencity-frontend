@@ -14714,3 +14714,104 @@ main {
   color: #ef4444;
   fill: #ef4444;
 }
+
+.traffic-sim-page {
+  width: min(1480px, calc(100% - 36px));
+  margin: 28px auto 48px;
+  color: #172033;
+}
+.traffic-sim-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+.traffic-sim-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #1766d1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+.traffic-sim-heading h1 {
+  margin: 8px 0 4px;
+  font-size: clamp(25px, 3vw, 35px);
+  line-height: 1.15;
+}
+.traffic-sim-heading p {
+  margin: 0;
+  color: #64748b;
+}
+.traffic-sim-badge,
+.traffic-sim-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 9px 13px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.traffic-sim-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, .85fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.traffic-sim-map-card,
+.traffic-sim-side {
+  overflow: hidden;
+  border: 1px solid #dbe4ef;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, .06);
+}
+.traffic-sim-map { width: 100%; height: min(70vh, 690px); min-height: 440px; background: #e8edf2; }
+.traffic-sim-map-caption { padding: 10px 14px; color: #64748b; font-size: 12px; }
+.traffic-sim-side { display: flex; flex-direction: column; gap: 20px; padding: 20px; }
+.traffic-sim-source { align-self: flex-start; white-space: normal; }
+.traffic-sim-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #2563eb; }
+.traffic-sim-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.traffic-sim-stats article { min-height: 84px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc; }
+.traffic-sim-stats article span { display: block; color: #64748b; font-size: 12px; }
+.traffic-sim-stats article strong { display: block; margin-top: 8px; color: #0f172a; font-size: 23px; }
+.traffic-sim-stats article small { font-size: 12px; font-weight: 600; }
+.traffic-sim-stats article .traffic-sim-red { color: #dc2626; }
+.traffic-sim-legend { display: flex; flex-wrap: wrap; gap: 11px 16px; align-items: center; color: #475569; font-size: 12px; }
+.traffic-sim-legend h2 { width: 100%; margin: 0; color: #1e293b; font-size: 14px; }
+.traffic-sim-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.traffic-dot { width: 10px; height: 10px; display: inline-block; border-radius: 50%; }
+.traffic-dot.free { background: #10b981; }
+.traffic-dot.slow { background: #f59e0b; }
+.traffic-dot.congested { background: #ef4444; }
+.traffic-sim-controls { margin-top: auto; padding: 16px; border: 1px solid #dbeafe; border-radius: 15px; background: #f8fbff; }
+.traffic-sim-control-top { display: flex; align-items: center; gap: 10px; }
+.traffic-sim-control-top strong { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 21px; }
+.traffic-sim-play,.traffic-sim-reset { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 10px; cursor: pointer; }
+.traffic-sim-play { padding: 10px 13px; background: #1d4ed8; color: white; font-weight: 700; }
+.traffic-sim-play:disabled { opacity: .5; cursor: default; }
+.traffic-sim-reset { width: 38px; height: 38px; background: #e2e8f0; color: #334155; }
+.traffic-sim-controls input[type='range'] { width: 100%; margin: 18px 0 4px; accent-color: #2563eb; }
+.traffic-sim-time-range { display: flex; justify-content: space-between; color: #64748b; font-size: 11px; font-variant-numeric: tabular-nums; }
+.traffic-sim-controls > small { display: block; margin-top: 10px; color: #64748b; }
+.traffic-sim-footnote { margin-top: 12px; color: #64748b; font-size: 12px; }
+.traffic-sim-error { display: flex; gap: 9px; align-items: flex-start; margin: 14px 0; border: 1px solid #fed7aa; border-radius: 12px; padding: 12px 14px; background: #fff7ed; color: #9a3412; }
+@media (max-width: 900px) {
+  .traffic-sim-layout { grid-template-columns: 1fr; }
+  .traffic-sim-map { height: 56vh; min-height: 360px; }
+  .traffic-sim-side { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .traffic-sim-controls { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .traffic-sim-page { width: calc(100% - 22px); margin-top: 18px; }
+  .traffic-sim-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .traffic-sim-side { display: flex; padding: 14px; }
+  .traffic-sim-map { min-height: 330px; }
+}

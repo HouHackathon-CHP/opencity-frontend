@@ -1315,6 +1315,7 @@ export function ReportsPage() {
                       <h2 className="detail-title">{detail.title}</h2>
                     </div>
                     <StatusPill state={detail.state} />
+                    {detail.sla_escalated && <span className="badge badge-warning">Quá hạn · đã chuyển bước giám sát</span>}
                   </div>
 
                   {isDispatcher && detail.id === selectedId && (

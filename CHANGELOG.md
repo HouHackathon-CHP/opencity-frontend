@@ -7,6 +7,11 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 
 ## Chưa phát hành
 
+### Ứng dụng nghiệp vụ
+
+- Trang `/apps` đọc form khai báo, tạo hồ sơ, thực hiện task theo quyền và cài gói từ tệp cho quản trị viên.
+- Hiển thị leo thang SLA của phản ánh; thêm kiểm thử trình duyệt qua đăng nhập OIDC và cấu hình build cho stack riêng.
+
 ### CI/CD
 - **changelog**: only commit the changelog from branch runs - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [bdb27fa](https://github.com/HouHackathon-CHP/opencity-frontend/commit/bdb27fa4ce58a6838a4afae2c25193e0af2e2fba)
 ## [1.2.0] - 2026-12-06
