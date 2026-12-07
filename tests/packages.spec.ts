@@ -29,16 +29,20 @@ test('citizen creates a schema-driven leave request and cannot approve it', asyn
 test('approver completes a BPMN task using the generic workspace', async ({ page }) => {
   await login(page, 'pnp-approver');
   await page.locator('.pkg-select').filter({ hasText: 'Leave request BPMN' }).click();
-  await page.locator('.pkg-case').first().click();
   // Find an active leave case; completed cases are still visible with history.
   const items = page.locator('.pkg-case');
   for (let i = 0; i < await items.count(); i++) {
     await items.nth(i).click();
     await expect(page.locator('.pkg-detail')).toHaveAttribute('data-case-id', (await items.nth(i).getAttribute('data-case-id'))!);
     const button = page.getByRole('button', { name: /Phê duyệt/ });
-    if (await button.count()) { await button.click(); break; }
+    if (await button.count()) {
+      const response = page.waitForResponse(r => r.url().includes('/actions/approve') && r.request().method() === 'POST');
+      await button.click();
+      expect((await response).ok()).toBe(true);
+      break;
+    }
   }
-  await expect(page.locator('.pkg-workspace').getByText('Đã duyệt', { exact: true }).last()).toBeVisible();
+  await expect(page.locator('.pkg-detail').getByText('Đã duyệt', { exact: true })).toBeVisible({ timeout: 30_000 });
 });
 
 test('admin validates and reinstalls a package from its source files', async ({ page }) => {
