@@ -7,6 +7,13 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 
 ## Chưa phát hành
 
+### CI/CD
+- **cd**: separate staging and production SSH deploy - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [dd9309f](https://github.com/HouHackathon-CHP/opencity-frontend/commit/dd9309faee3000a52c531e5464f0cf724ba94fd0)
+
+### Các thay đổi khác
+- Merge pull request #35 from HouHackathon-CHP/dev - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [cd1417c](https://github.com/HouHackathon-CHP/opencity-frontend/commit/cd1417c6ff78d09565ebfd6697c074a50dba529f)
+## [1.3.0] - 2026-12-07
+
 ### Các thay đổi khác
 - Merge pull request #34 from HouHackathon-CHP/dev - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [2508ff3](https://github.com/HouHackathon-CHP/opencity-frontend/commit/2508ff3ac8d99dd37a3b8be6b91abe52820af7d8)
 - Merge remote-tracking branch 'origin/main' into docs/runtime-architecture - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [03314e6](https://github.com/HouHackathon-CHP/opencity-frontend/commit/03314e61f1eb9c763e1a41a7ce4ee9b230e357e8)
@@ -17,6 +24,7 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 - add Vitest unit tests; chore(compliance): REUSE/SPDX and community templates - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [2e688b9](https://github.com/HouHackathon-CHP/opencity-frontend/commit/2e688b9ca3d8591674cf74e163799d917d735abf)
 
 ### Tài liệu
+- **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [a547463](https://github.com/HouHackathon-CHP/opencity-frontend/commit/a54746397f01963d638117eb31bcdcbd681a0ff0)
 - **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [1eb0080](https://github.com/HouHackathon-CHP/opencity-frontend/commit/1eb00808d09aa7020620143bdc3ffb4c1937390a)
 - align architecture and runtime integration guides - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [1729050](https://github.com/HouHackathon-CHP/opencity-frontend/commit/17290501cb6efe6c4debb5f606101b7a20d271b3)
 - **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [d6df2ad](https://github.com/HouHackathon-CHP/opencity-frontend/commit/d6df2adb35a523272f8249bac73111fcf1f1bab4)
