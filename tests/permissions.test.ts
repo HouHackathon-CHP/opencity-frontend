@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { displayName, rolesOf, unitOf } from '../src/lib/auth';
-import { canDispatch, canManage, canOpenFeature, managementOf } from '../src/lib/permissions';
+import { canDispatch, canManage, canOpenFeature, canManageUsers, managementOf } from '../src/lib/permissions';
 import { fakeUser } from './helpers';
 
 describe('auth claims', () => {
@@ -26,6 +26,14 @@ describe('auth claims', () => {
 });
 
 describe('management permissions', () => {
+  it('keeps tenant user administration separate from business and platform roles', () => {
+    expect(canManageUsers(fakeUser(['tenant_admin']))).toBe(true);
+    expect(canManageUsers(fakeUser(['admin']))).toBe(false);
+    expect(canManageUsers(fakeUser(['citizen']))).toBe(false);
+    expect(managementOf(fakeUser(['tenant_admin']))).toEqual([]);
+    expect(canOpenFeature(fakeUser(['tenant_admin']), 'reports')).toBe(false);
+    expect(canOpenFeature(fakeUser(['tenant_admin']), 'air_quality')).toBe(true);
+  });
   it('grants every feature to admin', () => {
     const admin = fakeUser(['admin']);
     expect(managementOf(admin)).toContain('reports');

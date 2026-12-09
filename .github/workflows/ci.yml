@@ -36,14 +36,39 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run check:catalog
       - run: npm run check:licenses
       - run: npm run build
 
+  tenant-users-ui:
+    name: Tenant users UI
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify tenant administration interface
+        run: |
+          node node_modules/vite/bin/vite.js --host localhost --port 18300 --strictPort > /tmp/tenant-users-vite.log 2>&1 &
+          task_vite_pid=$!
+          trap 'kill "$task_vite_pid"' EXIT
+          for attempt in $(seq 1 50); do
+            if curl --silent --fail http://localhost:18300/ > /dev/null; then break; fi
+            sleep 0.2
+          done
+          curl --silent --fail http://localhost:18300/ > /dev/null
+          npx playwright test tests/tenant-users.spec.ts
+
   deploy:
     name: ${{ (github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.environment == 'production')) && 'Deploy to Production' || 'Deploy to Staging' }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build, tenant-users-ui]
     if: >-
       github.repository_owner == 'HouHackathon-CHP' && (
         (github.event_name == 'push' && github.ref == 'refs/heads/main') ||

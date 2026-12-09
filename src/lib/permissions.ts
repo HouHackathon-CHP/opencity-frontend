@@ -25,6 +25,10 @@ const featureRoles: Record<Feature, string> = {
 };
 const reportUnits = new Set(['infrastructure', 'environment', 'transport', 'intake']);
 
+export function canManageUsers(user: User | null): boolean {
+  return rolesOf(user).includes('tenant_admin');
+}
+
 export function canManage(user: User | null, feature: Feature): boolean {
   const roles = rolesOf(user);
   return roles.includes('admin') || (feature === 'reports' && roles.includes('reports_dispatcher')) ||
@@ -46,5 +50,5 @@ const publicFeatures = new Set<Feature>(['bulletins', 'air_quality', 'hotlines',
 export function canOpenFeature(user: User | null, feature: Feature): boolean {
   if (publicFeatures.has(feature)) return true;
   const management = managementOf(user);
-  return management.length === 0 || management.includes(feature);
+  return (management.length === 0 && !canManageUsers(user)) || management.includes(feature);
 }

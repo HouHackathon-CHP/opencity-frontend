@@ -192,3 +192,25 @@ python scripts/smoke_full_stack.py
 Web ở `http://localhost:18300/apps`, Gateway `18000`, Keycloak `18081`. Overlay này tắt AI để kiểm tra tích hợp; không thay cho stack AI đầy đủ. Smoke tạo tài khoản demo và dữ liệu thử. Xem [README core](https://github.com/HouHackathon-CHP/dxos-core#readme) cho cấu hình và thông tin demo.
 
 Trong repo frontend, chạy `npm test` (Vitest), `npm run build`, `npm run check:catalog`, `npm run check:licenses`. Sau khi stack đã được seed, cài Chromium bằng `npx playwright install chromium`, rồi `npm run test:e2e`; hoặc đặt `E2E_CHROME_PATH` trỏ Chrome đã cài. Browser tests đăng nhập OIDC thật và tạo dữ liệu thử. API kiểm tra quyền là nguồn quyết định, không phải việc ẩn nút trên UI.
+
+## Quản trị thành viên theo tenant
+
+Trang `/admin/users` dành riêng cho role `tenant_admin`, gọi trực tiếp API dùng
+chung `/api/identity/*` của DX-OS Core. Role `admin` của OpenCity không tự cấp quyền
+quản lý danh tính. Quản trị nền tảng cần bootstrap confidential service client và
+gán `tenant_admin` cho tài khoản có đúng `tenant_id`; xem
+[hướng dẫn Core](https://github.com/HouHackathon-CHP/dxos-core/blob/dev/docs/tenant-identity.md).
+
+Giao diện có tạo/sửa tài khoản, gán/thu hồi role nghiệp vụ được cấp cho tenant,
+khóa/mở khóa và lịch sử quản trị. Người dùng tự đặt mật khẩu qua email Keycloak;
+SMTP phải được cấu hình trước khi dùng chức năng gửi email. Tài khoản đặc quyền
+và tài khoản có nhóm kế thừa được hiển thị chỉ đọc.
+
+Thành phần `src/components/tenant-admin/TenantUsersPanel.tsx` đọc policy, nhãn và
+thuộc tính từ Core. Phần này không chứa danh sách role nghiệp vụ cố định. Frontend
+không giữ secret hoặc gọi Keycloak Admin REST API trực tiếp. API Core chịu trách
+nhiệm kiểm tra tenant/role; việc ẩn menu chỉ hỗ trợ trải nghiệm.
+
+Kiểm thử giao diện: chạy Vite trên cổng 18300 rồi
+`npx playwright test tests/tenant-users.spec.ts`. Các bài này dùng API fixture;
+kiểm thử Keycloak và SMTP thật nằm trong CI của Core.
