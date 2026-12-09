@@ -45,6 +45,8 @@ const AdministrativeFeedbackPage = React.lazy(() => import('./pages/Administrati
 const AirQualityPage = React.lazy(() => import('./pages/AirQualityPage').then((module) => ({ default: module.AirQualityPage })));
 const BusinessFeedbackPage = React.lazy(() => import('./pages/BusinessFeedbackPage').then((module) => ({ default: module.BusinessFeedbackPage })));
 const AdminPage = React.lazy(() => import('./pages/AdminPage').then((module) => ({ default: module.AdminPage })));
+const ConnectionsPage = React.lazy(() => import('./pages/ConnectionsPage').then((module) => ({ default: module.ConnectionsPage })));
+const DataGovernancePage = React.lazy(() => import('./pages/DataGovernancePage').then((module) => ({ default: module.DataGovernancePage })));
 const HotlinesPage = React.lazy(() => import('./pages/HotlinesPage').then((module) => ({ default: module.HotlinesPage })));
 const CommunicationsPage = React.lazy(() => import('./pages/CommunicationsPage').then((module) => ({ default: module.CommunicationsPage })));
 const CommunityGroupsPage = React.lazy(() => import('./pages/CommunityGroupsPage').then((module) => ({ default: module.CommunityGroupsPage })));
@@ -427,6 +429,8 @@ if (window.location.hostname === '127.0.0.1' && window.location.port === '3000')
                 <Route path="/" element={<HomePage />} />
                 <Route path="/apps" element={<PackagesPage />} />
                 <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
+                <Route path="/admin/connections" element={<AdminRoute><ConnectionsPage /></AdminRoute>} />
+                <Route path="/admin/data" element={<AdminRoute><DataGovernancePage /></AdminRoute>} />
                 <Route path="/hotlines" element={<FeatureRoute feature="hotlines"><HotlinesPage /></FeatureRoute>} />
                 <Route path="/communications" element={<FeatureRoute feature="communications"><CommunicationsPage /></FeatureRoute>} />
                 <Route path="/community/groups" element={<FeatureRoute feature="community_groups"><CommunityGroupsPage /></FeatureRoute>} />
