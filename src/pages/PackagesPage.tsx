@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Boxes, RefreshCw, Upload, Plus, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../components/AuthProvider';
+import { useSearchParams } from 'react-router-dom';
 import { rolesOf } from '../lib/auth';
 import { request } from '../lib/api';
 import './packages.css';
@@ -24,6 +25,8 @@ const display = (value: string) => label[value] || value.replaceAll('_', ' ');
 const json = (body?: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
 
 export function PackagesPage() {
+  const [searchParams] = useSearchParams();
+  const caseId = searchParams.get('case');
   const { user, loading: authLoading, login } = useAuth();
   const token = user?.access_token || '';
   const roles = rolesOf(user);
@@ -51,6 +54,14 @@ export function PackagesPage() {
   }, [token]);
   useEffect(() => { setDetail(null); setPackages([]); setCases([]); setSelected(''); setModel(''); }, [token]);
   useEffect(() => { if (token) void refresh().catch(e => setError(e.message)); }, [token, refresh]);
+  useEffect(() => {
+    if (!token || !caseId) return;
+    let active = true;
+    request<Case>(`${base}/cases/${encodeURIComponent(caseId)}`, token).then(value => {
+      if (active) { setDetail(value); setSelected(value.package); setModel(value.model); }
+    }).catch(e => { if (active) setError(e.message); });
+    return () => { active = false; };
+  }, [token, caseId]);
   useEffect(() => {
     setValues({}); setForm(null); createKey.current = null;
     if (!token || !selected || !model || !current?.enabled) return;

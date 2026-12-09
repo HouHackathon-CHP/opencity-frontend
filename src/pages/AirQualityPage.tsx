@@ -33,6 +33,7 @@ import {
 import * as maplibregl from 'maplibre-gl';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import './air-response.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
@@ -217,6 +218,21 @@ export function AirQualityPage() {
   const [error, setError] = useState('');
   const [actionNotice, setActionNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [responseCase, setResponseCase] = useState<{ id: string; url: string } | null>(null);
+  const [responseNote, setResponseNote] = useState('Đề nghị đánh giá số đo và xác định biện pháp xử lý.');
+  useEffect(() => { setResponseCase(null); }, [selectedStationCode]);
+
+  async function createResponseCase() {
+    if (!stationDetail || busy) return;
+    setBusy(true); setError(''); setResponseCase(null);
+    try {
+      const item = await request<{ id: string; url: string }>(
+        `/api/opencity/air-quality/stations/${encodeURIComponent(stationDetail.code)}/response-case`, token,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note: responseNote }) });
+      setResponseCase(item); setActionNotice('Đã tạo hồ sơ BPMN từ số đo. Cần cán bộ khác duyệt trước khi xử lý.');
+    } catch (e) { setError(e instanceof Error ? e.message : 'Không thể tạo hồ sơ.'); }
+    finally { setBusy(false); }
+  }
 
   // Modern
   const [areaFilter, setAreaFilter] = useState<string>('all');
@@ -1530,6 +1546,15 @@ export function AirQualityPage() {
                 <span className="dot-divider">·</span>
                 <span>{stationDetail.latest_reading?.note || 'Dữ liệu cảm biến tự động WAQI'}</span>
               </div>
+              {operator && <div className="aqi-response-case">
+                <h3>Hồ sơ xử lý môi trường</h3>
+                <p>Lưu số đo nguồn và gợi ý AI vào quy trình duyệt, xử lý, kiểm tra kết quả.</p>
+                <label>Ghi chú đánh giá<textarea value={responseNote} maxLength={2000} disabled={busy}
+                  onChange={e => setResponseNote(e.target.value)} /></label>
+                <button className="btn-primary" disabled={busy || !stationDetail.latest_reading || stationDetail.status !== 'active'}
+                  onClick={() => void createResponseCase()}>Tạo hồ sơ từ số đo này</button>
+                {responseCase && <Link className="btn-outline" to={responseCase.url}>Mở hồ sơ {responseCase.id.slice(0, 8)} <ArrowRight size={16} /></Link>}
+              </div>}
             </>
           ) : (
             <div className="empty-list-card" style={{ padding: '40px 0' }}>
