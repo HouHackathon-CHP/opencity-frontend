@@ -73,6 +73,8 @@ export function AdminPage() {
       <ShieldCheck size={54} aria-hidden="true" />
     </header>
 
+    <div className="admin-section-heading"><Link className="btn-outline" to="/admin/connections">Ứng dụng kết nối</Link><Link className="btn-outline" to="/apps">Gói nghiệp vụ</Link></div>
+
     <div className="admin-section-heading"><div><h2>Tình hình xử lý</h2>
       {overview && <small>Cập nhật: {new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(overview.generated_at))}</small>}</div>
       <button className="btn-outline" type="button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={16} /> Làm mới</button>
