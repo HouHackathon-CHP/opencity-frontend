@@ -11,16 +11,25 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 - **cd**: separate staging and production SSH deploy - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [dd9309f](https://github.com/HouHackathon-CHP/opencity-frontend/commit/dd9309faee3000a52c531e5464f0cf724ba94fd0)
 
 ### Các thay đổi khác
+- Merge pull request #38 from HouHackathon-CHP/dev - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [407674f](https://github.com/HouHackathon-CHP/opencity-frontend/commit/407674fbbf8e01a84556f6cd07a1e28b8fb6fb49)
+- Merge remote-tracking branch 'origin/main' into dev - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [1e2f898](https://github.com/HouHackathon-CHP/opencity-frontend/commit/1e2f898d4ef9a8e0d82e26a4bd1b4b00591a3c08)
 - Merge pull request #36 from HouHackathon-CHP/dev - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [cc7b22a](https://github.com/HouHackathon-CHP/opencity-frontend/commit/cc7b22a257891812fd633b066306d6cd2c3af712)
+- Merge pull request #37 from HouHackathon-CHP/feat/voice-address-ux - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [a8e2adb](https://github.com/HouHackathon-CHP/opencity-frontend/commit/a8e2adb516517375d1b7afea217ba933b790e92c)
 - Merge pull request #35 from HouHackathon-CHP/dev - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [cd1417c](https://github.com/HouHackathon-CHP/opencity-frontend/commit/cd1417c6ff78d09565ebfd6697c074a50dba529f)
 
 ### Tài liệu
+- **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [ef91115](https://github.com/HouHackathon-CHP/opencity-frontend/commit/ef91115152b86fce627c1d8561be8c81d8d5a67f)
 - **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [5288add](https://github.com/HouHackathon-CHP/opencity-frontend/commit/5288add6b50d72de6f96d5d5119713c821baded0)
+
+### Đã sửa
+- **reports**: make handler progress forms responsive - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [0db9c6c](https://github.com/HouHackathon-CHP/opencity-frontend/commit/0db9c6cabddb6b1bb88fd09c30f679f419b07d8d)
 
 ### Đã thay đổi
 - remove procurement demo coupling from air quality - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [eaf35cd](https://github.com/HouHackathon-CHP/opencity-frontend/commit/eaf35cd154aebc3fb9be985bfcd95b363c17ed79)
 
 ### Đã thêm
+- **admin**: manage tenant users through Core identity API - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [96b3136](https://github.com/HouHackathon-CHP/opencity-frontend/commit/96b31362af6f234986ae6a0f93328327faeb6224)
+- **reports**: trích xuất địa chỉ từ dữ liệu giọng nói và cải thiện trải nghiệm người dùng - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [165bd63](https://github.com/HouHackathon-CHP/opencity-frontend/commit/165bd6322960d7857885a1ecfcc45c931f54c631)
 - follow source references within archived evidence - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [05379f2](https://github.com/HouHackathon-CHP/opencity-frontend/commit/05379f264da24c2ec480c4c2f09846a8e5da512e)
 - launch environment workflows from air quality observations - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [f441c6d](https://github.com/HouHackathon-CHP/opencity-frontend/commit/f441c6db8ef6c49c3f70bce6d8343b9ccd8ced8b)
 - add audit verification and cold data dashboard - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [6f7f608](https://github.com/HouHackathon-CHP/opencity-frontend/commit/6f7f608d99ebfe2ba4bcf38a5029b5b8cd4e92fb)
