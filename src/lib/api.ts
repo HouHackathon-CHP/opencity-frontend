@@ -35,7 +35,7 @@ export type Report = {
     actor: string; created_at: string; from_unit?: string | null; to_unit?: string | null; note?: string | null
   }[];
   warnings?: string[];
-  urgency?: 'high' | 'normal' | 'low' | null;
+  urgency?: 'high' | 'normal' | 'low' | 'unassessed' | null;
   suggested_unit?: string | null;
   has_duplicate?: boolean;
   top_similarity?: number;
@@ -115,7 +115,7 @@ export type TriageSuggestion = {
   id: string; report_id: string; suggested_unit: string; model_version: string;
   source_updated_at: string; created_at: string; stale?: boolean;
   ranked_labels: { label: string; score: number }[];
-  urgency: 'high' | 'normal' | 'low';
+  urgency: 'high' | 'normal' | 'low' | 'unassessed';
   urgency_ranked: { label: string; score: number }[];
   signals: string[]; similar: { id: string; similarity: number }[];
   reviewed_unit: string | null; matched: boolean | null;

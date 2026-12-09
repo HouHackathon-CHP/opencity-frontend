@@ -31,11 +31,18 @@ import {
   X,
 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { applyVoiceText, canRetake, extractVoiceAddress } from '../lib/voiceInput';
 import { useAuth } from '../components/AuthProvider';
 import { UrgencyReview } from '../components/UrgencyReview';
 import { rolesOf, unitOf } from '../lib/auth';
 import { canDispatch, canManage } from '../lib/permissions';
 import { ApiError, downloadAttachment, reportStates, request, type Report, type TriageSuggestion, type DuplicateReview } from '../lib/api';
+
+type VoiceResult = {
+  text: string;
+  suggested_title: string;
+  suggested_category: string | null;
+};
 
 const types = ['Hạ tầng', 'Môi trường', 'Giao thông', 'Chiếu sáng', 'Cây xanh', 'Khác'];
 
@@ -103,6 +110,10 @@ const routingActions: Record<string, string> = {
   transfer_rejected: 'Đã từ chối chuyển đơn vị', progress: 'Đã cập nhật tiến độ',
   resolved: 'Đã hoàn tất xử lý',
 };
+
+function hasDuplicate(report: Report): boolean {
+  return report.duplicate_confirmed || (report.has_duplicate ?? ((report.top_similarity ?? 0) >= 0.5));
+}
 
 function isOverdue(report: Report): boolean {
   return Boolean(report.due_at && report.state !== 'resolved' && new Date(report.due_at).getTime() < Date.now());
@@ -304,27 +315,68 @@ export function ReportsPage() {
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
+  const voiceRequest = useRef<AbortController | null>(null);
+  const [lastVoiceText, setLastVoiceText] = useState('');
+  const titleInput = useRef<HTMLInputElement>(null);
+  const descriptionInput = useRef<HTMLTextAreaElement>(null);
+  const voiceTitle = useRef('');
+  const [voiceAddress, setVoiceAddress] = useState('');
+  const manualCategory = useRef(false);
+
+  useEffect(() => {
+    if (!showForm) {
+      setIsRecording(false);
+      setIsTranscribing(false);
+      return;
+    }
+    return () => {
+      voiceRequest.current?.abort();
+      voiceRequest.current = null;
+      const recorder = mediaRecorderRef.current;
+      if (recorder) {
+        recorder.onstop = null;
+        if (recorder.state !== 'inactive') recorder.stop();
+        recorder.stream.getTracks().forEach((track) => track.stop());
+        mediaRecorderRef.current = null;
+      }
+    };
+  }, [showForm]);
 
   const startVoiceRecording = async () => {
-    if (!token) return;
+    if (!token || voiceRequest.current || busy) return;
+    const controller = new AbortController();
+    voiceRequest.current = controller;
     setError('');
+    setNotice('');
+    let stream: MediaStream | undefined;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      if (controller.signal.aborted) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       const mediaRecorder = new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
-      audioChunksRef.current = [];
+      const chunks: Blob[] = [];
 
       mediaRecorder.ondataavailable = (event) => {
         if (event.data.size > 0) {
-          audioChunksRef.current.push(event.data);
+          chunks.push(event.data);
         }
       };
 
       mediaRecorder.onstop = async () => {
-        stream.getTracks().forEach((track) => track.stop());
-        const rawBlob = new Blob(audioChunksRef.current, { type: mediaRecorder.mimeType || 'audio/webm' });
-        if (rawBlob.size < 500) return;
+        mediaRecorder.stream.getTracks().forEach((track) => track.stop());
+        mediaRecorderRef.current = null;
+        setIsRecording(false);
+        const rawBlob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+        if (!rawBlob.size) {
+          voiceRequest.current = null;
+          setError('Chưa thu được âm thanh. Bạn hãy thử lại.');
+          return;
+        }
 
         setIsTranscribing(true);
         setError('');
@@ -332,44 +384,73 @@ export function ReportsPage() {
           const wavBlob = await encodeWav16kMono(rawBlob);
           const form = new FormData();
           form.append('audio', wavBlob, 'recording.wav');
-          const resp = await request<{
-            text: string;
-            suggested_title: string;
-            suggested_category: string;
-            suggested_unit: string;
-            urgency: string;
-            duration_seconds: number;
-          }>('/api/opencity/reports/voice-transcribe', token, {
+          const resp = await request<VoiceResult>('/api/opencity/reports/voice-transcribe', token, {
             method: 'POST',
             body: form,
+            signal: controller.signal,
           });
+          if (controller.signal.aborted) return;
 
-          if (resp.text && resp.text.trim()) {
-            setDescription((prev) => (prev ? `${prev}\n${resp.text}` : resp.text));
-            if (!title.trim() && resp.suggested_title) {
-              setTitle(resp.suggested_title);
-            }
-            if (resp.suggested_category && types.includes(resp.suggested_category)) {
-              setCategory(resp.suggested_category);
-            }
-            setNotice(`🎙️ PhoWhisper đã nhận dạng: "${resp.text.slice(0, 60)}..." (Gợi ý lĩnh vực: ${resp.suggested_category})`);
+          const transcript = resp.text.trim();
+          if (transcript) {
+            applyVoiceResult(resp, transcript);
+          } else {
+            setError('Chưa nghe rõ lời nói. Bạn hãy thu âm lại.');
           }
         } catch (err) {
+          if (controller.signal.aborted) return;
           setError(err instanceof Error ? err.message : 'Không thể nhận diện giọng nói.');
         } finally {
-          setIsTranscribing(false);
+          if (voiceRequest.current === controller) {
+            voiceRequest.current = null;
+            setIsTranscribing(false);
+          }
         }
       };
 
       mediaRecorder.start();
       setIsRecording(true);
     } catch {
+      stream?.getTracks().forEach((track) => track.stop());
+      if (controller.signal.aborted) return;
+      voiceRequest.current = null;
+      mediaRecorderRef.current = null;
       setError('Không thể mở micro. Vui lòng cấp quyền truy cập microphone trên trình duyệt.');
     }
   };
 
+  function applyVoiceResult(result: VoiceResult, text: string) {
+    // Read the latest edits, including typing while transcription was in flight.
+    if (!descriptionInput.current || !titleInput.current) return;
+    const next = applyVoiceText(descriptionInput.current.value, lastVoiceText, text);
+    if (next.length > 2000) {
+      setError('Mô tả sau khi thêm bản ghi vượt quá 2.000 ký tự. Hãy rút gọn nội dung.');
+      return;
+    }
+    const currentTitle = titleInput.current.value;
+    const nextTitle = result.suggested_title
+      ? result.suggested_title.slice(0, 120)
+      : text.split(/[.!?\n]/)[0].trim().slice(0, 120);
+    if (!currentTitle.trim() || currentTitle === voiceTitle.current) {
+      setTitle(nextTitle);
+      voiceTitle.current = nextTitle;
+    }
+    if (!manualCategory.current && result.suggested_category && types.includes(result.suggested_category)) {
+      setCategory(result.suggested_category);
+    }
+    const suggestedAddress = extractVoiceAddress(text);
+    const retaking = canRetake(descriptionInput.current.value, lastVoiceText);
+    if (suggestedAddress || retaking) {
+      setAddress((current) => !current.trim() || current === voiceAddress ? suggestedAddress : current);
+      setVoiceAddress(suggestedAddress);
+    }
+    setDescription(next);
+    setLastVoiceText(text);
+    setError('');
+  }
+
   const stopVoiceRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
+    if (mediaRecorderRef.current?.state === 'recording') {
       mediaRecorderRef.current.stop();
       setIsRecording(false);
     }
@@ -605,7 +686,7 @@ export function ReportsPage() {
   // Form submit
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!token || busy) return;
+    if (!token || busy || voiceRequest.current) return;
     if (
       photo &&
       (!['image/jpeg', 'image/png', 'image/webp'].includes(photo.type) ||
@@ -644,6 +725,10 @@ export function ReportsPage() {
       setShowForm(false);
       setTitle('');
       setDescription('');
+      setLastVoiceText('');
+      voiceTitle.current = '';
+      setVoiceAddress('');
+      manualCategory.current = false;
       setAddress('');
       setCoordinates(null);
       setPhoto(null);
@@ -684,7 +769,7 @@ export function ReportsPage() {
     if (!dispatchDue) return;
     void updateReport('/dispatch', 'Đã phân công hồ sơ và lưu hạn xử lý.', {
       unit_id: dispatchUnit, due_at: new Date(dispatchDue).toISOString(), note: dispatchNote.trim(),
-      ...(activeTriage && !activeTriage.stale && !activeTriage.reviewed_unit ? { suggestion_id: activeTriage.id } : {}),
+      ...(activeTriage && activeTriage.signals.length > 0 && !activeTriage.stale && !activeTriage.reviewed_unit ? { suggestion_id: activeTriage.id } : {}),
     });
   }
 
@@ -751,7 +836,7 @@ export function ReportsPage() {
       high: baseReports.filter((r) => r.urgency === 'high').length,
       normal: baseReports.filter((r) => r.urgency === 'normal').length,
       low: baseReports.filter((r) => r.urgency === 'low').length,
-      duplicate: baseReports.filter((r) => r.has_duplicate || (r.top_similarity && r.top_similarity >= 0.50)).length,
+      duplicate: baseReports.filter(hasDuplicate).length,
     };
   }, [reports, stateFilter]);
 
@@ -765,7 +850,7 @@ export function ReportsPage() {
       if (priorityFilter === 'high' && item.urgency !== 'high') return false;
       if (priorityFilter === 'normal' && item.urgency !== 'normal') return false;
       if (priorityFilter === 'low' && item.urgency !== 'low') return false;
-      if (priorityFilter === 'duplicate' && !item.has_duplicate && (!item.top_similarity || item.top_similarity < 0.50)) return false;
+      if (priorityFilter === 'duplicate' && !hasDuplicate(item)) return false;
 
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
@@ -949,6 +1034,7 @@ export function ReportsPage() {
                       Tiêu đề sự việc <span className="req-star">*</span>
                     </label>
                     <input
+                      ref={titleInput}
                       id="report-title"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
@@ -966,7 +1052,7 @@ export function ReportsPage() {
                     <select
                       id="report-category"
                       value={category}
-                      onChange={(e) => setCategory(e.target.value)}
+                      onChange={(e) => { manualCategory.current = true; setCategory(e.target.value); }}
                     >
                       {types.map((type) => (
                         <option key={type} value={type}>
@@ -982,6 +1068,7 @@ export function ReportsPage() {
                     Mô tả cụ thể hiện trạng <span className="req-star">*</span>
                   </label>
                   <textarea
+                    ref={descriptionInput}
                     id="report-desc"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -1001,11 +1088,17 @@ export function ReportsPage() {
                   <input
                     id="report-address"
                     value={address}
-                    onChange={(e) => setAddress(e.target.value)}
+                    onChange={(e) => {
+                      setAddress(e.target.value);
+                      setVoiceAddress('');
+                    }}
                     maxLength={250}
                     required
                     placeholder="Số nhà, ngõ/ngách, tên đường, phường/xã..."
                   />
+                  {voiceAddress && address === voiceAddress && (
+                    <div className="field-hint">Đã điền từ giọng nói. Bạn kiểm tra lại số nhà và tên đường nhé.</div>
+                  )}
                 </div>
 
                 {/* Location & Image Pickers */}
@@ -1037,7 +1130,7 @@ export function ReportsPage() {
                     type="button"
                     className={`media-picker-btn voice-picker ${isRecording ? 'is-recording' : ''}`}
                     onClick={isRecording ? stopVoiceRecording : startVoiceRecording}
-                    disabled={isTranscribing}
+                    disabled={isTranscribing || busy}
                     title="Ghi âm tiếng Việt để PhoWhisper chuyển thành văn bản và gợi ý lĩnh vực"
                   >
                     {isTranscribing ? (
@@ -1053,7 +1146,9 @@ export function ReportsPage() {
                     ) : (
                       <>
                         <Mic size={18} />
-                        <span>Nói để nhập tự động (AI Voice)</span>
+                        <span>{canRetake(description, lastVoiceText)
+                          ? 'Thu lại đoạn vừa nói'
+                          : 'Nói để nhập tự động'}</span>
                       </>
                     )}
                   </button>
@@ -1082,7 +1177,7 @@ export function ReportsPage() {
                     Dữ liệu được lưu trữ an toàn trong phạm vi đơn vị hành chính; ảnh chụp chỉ có
                     người có thẩm quyền mới được truy cập.
                   </p>
-                  <button type="submit" className="btn-primary" disabled={busy}>
+                  <button type="submit" className="btn-primary" disabled={busy || isRecording || isTranscribing}>
                     <Send size={16} />
                     <span>{busy ? 'Đang gửi phản ánh…' : 'Xác nhận gửi phản ánh'}</span>
                   </button>
@@ -1241,7 +1336,7 @@ export function ReportsPage() {
                       </div>
 
                       {/* AI Priority & Duplicate Badges */}
-                      {(report.urgency || report.has_duplicate || (report.top_similarity && report.top_similarity >= 0.50)) && (
+                      {((report.urgency && report.urgency !== 'unassessed') || hasDuplicate(report)) && (
                         <div className="item-card-ai-badges">
                           {report.urgency === 'high' && (
                             <span className="ai-badge badge-high">🔴 Cao</span>
@@ -1252,9 +1347,9 @@ export function ReportsPage() {
                           {report.urgency === 'low' && (
                             <span className="ai-badge badge-low">🟢 Thấp</span>
                           )}
-                          {(report.has_duplicate || (report.top_similarity && report.top_similarity >= 0.50)) && (
+                          {hasDuplicate(report) && (
                             <span className={`ai-badge ${report.duplicate_confirmed ? 'badge-dup-confirmed' : 'badge-dup-alert'}`}>
-                              {report.duplicate_confirmed ? '✓ Đã xác nhận trùng' : `⚠️ Trùng ${Math.round((report.top_similarity || 0) * 100)}%`}
+                              {report.duplicate_confirmed ? '✓ Đã xác nhận trùng' : report.top_similarity ? `⚠️ Tương đồng ${Math.round(report.top_similarity * 100)}%` : '⚠️ Có thể trùng'}
                             </span>
                           )}
                         </div>
@@ -1342,16 +1437,16 @@ export function ReportsPage() {
                           {activeTriage.stale && <p className="triage-warning">Nội dung phản ánh đã thay đổi. Hãy phân tích lại để dùng gợi ý.</p>}
                           {activeTriage.reviewed_unit && <p className="triage-review">Đã phân công cho {unitNames[activeTriage.reviewed_unit] || activeTriage.reviewed_unit} · {activeTriage.matched ? 'theo gợi ý' : 'cán bộ đã điều chỉnh gợi ý'}</p>}
                           <div className="triage-result">
-                            <div><span>Đề xuất</span><strong>{unitNames[activeTriage.suggested_unit] || activeTriage.suggested_unit}</strong></div>
-                            {!activeTriage.stale && !activeTriage.reviewed_unit && <button type="button" className="btn-outline"
+                            <div><span>Đề xuất</span><strong>{activeTriage.signals.length ? unitNames[activeTriage.suggested_unit] || activeTriage.suggested_unit : 'Cần cán bộ xem xét'}</strong></div>
+                            {activeTriage.signals.length > 0 && !activeTriage.stale && !activeTriage.reviewed_unit && <button type="button" className="btn-outline"
                               onClick={() => setDispatchUnit(activeTriage.suggested_unit)}>Chọn đơn vị này</button>}
                           </div>
                           <div className="triage-ranking" aria-label="Điểm xếp hạng tương đối">
-                            <span>Mức cần chú ý: {{ high: 'Cao', normal: 'Thông thường', low: 'Thấp' }[activeTriage.urgency]}</span>
-                            {activeTriage.ranked_labels.map((item) => <span key={item.label}>{unitNames[item.label] || item.label}: {item.score.toFixed(2)}</span>)}
+                            <span>Mức cần chú ý: {{ high: 'Cao', normal: 'Thông thường', low: 'Thấp', unassessed: 'Chưa đủ thông tin' }[activeTriage.urgency]}</span>
+                            {activeTriage.signals.length > 0 && activeTriage.ranked_labels.map((item) => <span key={item.label}>{unitNames[item.label] || item.label}: {item.score.toFixed(2)}</span>)}
                           </div>
                           <p>Mức cần chú ý chỉ là gợi ý từ văn bản; cán bộ kiểm tra thực tế và đặt hạn xử lý.</p>
-                          {activeTriage.signals.length === 0 && <p className="triage-warning">Không đủ tín hiệu văn bản để chọn đơn vị; chuyển về tiếp nhận chung để cán bộ kiểm tra.</p>}
+                          {activeTriage.signals.length === 0 && <p className="triage-warning">Không đủ tín hiệu văn bản để đề xuất đơn vị phụ trách.</p>}
                           {activeTriage.signals.length > 0 && <p>Văn bản tham chiếu: {activeTriage.signals.join(', ')}</p>}
                           {activeTriage.similar.length > 0 && (
                             <div className="triage-duplicate-review-box">
@@ -1382,7 +1477,7 @@ export function ReportsPage() {
                                           <strong className="candidate-title">{cand?.title || `Hồ sơ #${item.id.slice(0, 8)}`}</strong>
                                         </div>
                                         <div className="candidate-similarity-pill">
-                                          <span style={{ fontWeight: 700, color: simPercent >= 75 ? '#dc2626' : '#d97706' }}>
+                                          <span style={{ fontWeight: 700 }}>
                                             Điểm tương đồng {simPercent}/100
                                           </span>
                                         </div>

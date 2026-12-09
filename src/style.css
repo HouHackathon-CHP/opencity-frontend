@@ -2070,9 +2070,8 @@ html:has(body.modal-open) {
 .list-status-tabs {
   display: flex;
   gap: 6px;
-  overflow-x: auto;
+  flex-wrap: wrap;
   padding-bottom: 4px;
-  scrollbar-width: none;
 }
 
 .status-tab {
@@ -2120,16 +2119,16 @@ html:has(body.modal-open) {
   transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.report-item-card:hover {
-  border-color: var(--color-primary-border);
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
+.report-item-card:hover,
+.report-item-card:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
 }
 
 .report-item-card.is-selected {
   border-color: var(--color-primary);
   background: var(--color-primary-light);
-  box-shadow: 0 0 0 1.5px var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
 }
 
 .item-card-top {
