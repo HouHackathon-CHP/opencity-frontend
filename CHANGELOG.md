@@ -11,7 +11,20 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 - **cd**: separate staging and production SSH deploy - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [dd9309f](https://github.com/HouHackathon-CHP/opencity-frontend/commit/dd9309faee3000a52c531e5464f0cf724ba94fd0)
 
 ### Các thay đổi khác
+- Merge pull request #36 from HouHackathon-CHP/dev - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [cc7b22a](https://github.com/HouHackathon-CHP/opencity-frontend/commit/cc7b22a257891812fd633b066306d6cd2c3af712)
 - Merge pull request #35 from HouHackathon-CHP/dev - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [cd1417c](https://github.com/HouHackathon-CHP/opencity-frontend/commit/cd1417c6ff78d09565ebfd6697c074a50dba529f)
+
+### Tài liệu
+- **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [5288add](https://github.com/HouHackathon-CHP/opencity-frontend/commit/5288add6b50d72de6f96d5d5119713c821baded0)
+
+### Đã thay đổi
+- remove procurement demo coupling from air quality - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [eaf35cd](https://github.com/HouHackathon-CHP/opencity-frontend/commit/eaf35cd154aebc3fb9be985bfcd95b363c17ed79)
+
+### Đã thêm
+- follow source references within archived evidence - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [05379f2](https://github.com/HouHackathon-CHP/opencity-frontend/commit/05379f264da24c2ec480c4c2f09846a8e5da512e)
+- launch environment workflows from air quality observations - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [f441c6d](https://github.com/HouHackathon-CHP/opencity-frontend/commit/f441c6db8ef6c49c3f70bce6d8343b9ccd8ced8b)
+- add audit verification and cold data dashboard - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [6f7f608](https://github.com/HouHackathon-CHP/opencity-frontend/commit/6f7f608d99ebfe2ba4bcf38a5029b5b8cd4e92fb)
+- **admin**: manage connected applications and scoped credentials - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [bf2f072](https://github.com/HouHackathon-CHP/opencity-frontend/commit/bf2f0727be7be3ee20eb71cb670352dda17c534e)
 ## [1.3.0] - 2026-12-07
 
 ### Các thay đổi khác
