@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: Apache-2.0 */
 
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowRight, RefreshCw, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
-import { authority } from '../lib/auth';
+import { canManageUsers } from '../lib/permissions';
 import { request, type AdminOverview } from '../lib/api';
 import { services } from '../lib/catalog';
 
@@ -23,10 +23,6 @@ const modules = [
   { title: 'Xã/phường số', href: '/digital-wards', description: 'Cập nhật điểm phục vụ và thông tin cấp cơ sở.' },
   { title: 'Bản đồ du lịch & di tích', href: '/tourism', description: 'Quản lý, thêm, sửa, xóa các điểm di tích và du lịch.' },
 ];
-
-const identity = new URL(authority);
-const realm = identity.pathname.split('/').filter(Boolean).at(-1) || 'dxos';
-const keycloakUsersUrl = `${identity.origin}/admin/master/console/#/${encodeURIComponent(realm)}/users`;
 
 export function AdminPage() {
   const { user } = useAuth();
@@ -68,7 +64,7 @@ export function AdminPage() {
     <div className="page-breadcrumb"><Link to="/">OpenCity</Link><span>›</span><span>Quản trị hệ thống</span></div>
     <header className="admin-hero">
       <div><p className="intro-eyebrow">TRUNG TÂM QUẢN TRỊ</p><h1>Vận hành OpenCity</h1>
-        <p>Số liệu theo tenant của tài khoản. Các thao tác nghiệp vụ mở trong từng module; tài khoản và role quản lý tại Keycloak.</p>
+        <p>Số liệu theo tenant của tài khoản. Các thao tác nghiệp vụ mở trong từng module; thành viên được quản lý theo phạm vi tổ chức và quyền được cấp.</p>
       </div>
       <ShieldCheck size={54} aria-hidden="true" />
     </header>
@@ -101,9 +97,9 @@ export function AdminPage() {
           <span><strong>{planned}</strong> dự kiến</span><span><strong>{integrations}</strong> chờ kết nối</span></div>
       </section>
       <section className="admin-panel"><h2>Tài khoản và phân quyền</h2>
-        <p>Keycloak quản lý tài khoản và role. Trang này không lưu mật khẩu hoặc cấp quyền trực tiếp.</p>
-        <a className="btn-outline" href={keycloakUsersUrl} target="_blank" rel="noreferrer">Mở Keycloak <ExternalLink size={16} /></a>
-        <small>Cần tài khoản quản trị Keycloak riêng để thay đổi role.</small>
+        <p>Quản lý thành viên và phân công vai trò trong phạm vi tổ chức.</p>
+        {canManageUsers(user) ? <Link className="btn-outline" to="/admin/users">Quản lý thành viên <ArrowRight size={16} /></Link>
+          : <small>Cần được cấp quyền quản trị người dùng của tổ chức.</small>}
       </section>
     </div>
   </div>;

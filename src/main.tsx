@@ -29,6 +29,7 @@ import { AuthProvider, useAuth } from './components/AuthProvider';
 import { Shell } from './components/Shell';
 import { AuthCallback } from './pages/AuthCallback';
 import { displayName, rolesOf } from './lib/auth';
+import { canManageUsers } from './lib/permissions';
 import { canManage, canOpenFeature, managementOf, type Feature } from './lib/permissions';
 import './style.css';
 
@@ -44,6 +45,7 @@ const AppointmentsPage = React.lazy(() => import('./pages/AppointmentsPage').the
 const AdministrativeFeedbackPage = React.lazy(() => import('./pages/AdministrativeFeedbackPage').then((module) => ({ default: module.AdministrativeFeedbackPage })));
 const AirQualityPage = React.lazy(() => import('./pages/AirQualityPage').then((module) => ({ default: module.AirQualityPage })));
 const BusinessFeedbackPage = React.lazy(() => import('./pages/BusinessFeedbackPage').then((module) => ({ default: module.BusinessFeedbackPage })));
+const AdminUsersPage = React.lazy(() => import('./pages/AdminUsersPage').then(module => ({ default: module.AdminUsersPage })));
 const AdminPage = React.lazy(() => import('./pages/AdminPage').then((module) => ({ default: module.AdminPage })));
 const ConnectionsPage = React.lazy(() => import('./pages/ConnectionsPage').then((module) => ({ default: module.ConnectionsPage })));
 const DataGovernancePage = React.lazy(() => import('./pages/DataGovernancePage').then((module) => ({ default: module.DataGovernancePage })));
@@ -238,6 +240,7 @@ function HomePage() {
   const { user, loading } = useAuth();
   if (loading) return null;
   if (rolesOf(user).includes('admin')) return <Navigate to="/admin" replace />;
+  if (canManageUsers(user)) return <Navigate to="/admin/users" replace />;
   const management = managementOf(user);
   if (management.length === 0) return <CatalogPage />;
 
@@ -379,6 +382,12 @@ function ReportsManagementRoute({ children }: { children: React.ReactNode }) {
   return canManage(user, 'reports') ? children : <Navigate to="/" replace />;
 }
 
+function TenantUsersRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  return canManageUsers(user) ? children : <Navigate to="/" replace />;
+}
+
 function AdminRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) return null;
@@ -428,6 +437,7 @@ if (window.location.hostname === '127.0.0.1' && window.location.port === '3000')
               <Route element={<Shell />}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/apps" element={<PackagesPage />} />
+                <Route path="/admin/users" element={<TenantUsersRoute><AdminUsersPage /></TenantUsersRoute>} />
                 <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
                 <Route path="/admin/connections" element={<AdminRoute><ConnectionsPage /></AdminRoute>} />
                 <Route path="/admin/data" element={<AdminRoute><DataGovernancePage /></AdminRoute>} />

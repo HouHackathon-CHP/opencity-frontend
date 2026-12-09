@@ -2070,9 +2070,8 @@ html:has(body.modal-open) {
 .list-status-tabs {
   display: flex;
   gap: 6px;
-  overflow-x: auto;
+  flex-wrap: wrap;
   padding-bottom: 4px;
-  scrollbar-width: none;
 }
 
 .status-tab {
@@ -2120,16 +2119,16 @@ html:has(body.modal-open) {
   transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.report-item-card:hover {
-  border-color: var(--color-primary-border);
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
+.report-item-card:hover,
+.report-item-card:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
 }
 
 .report-item-card.is-selected {
   border-color: var(--color-primary);
   background: var(--color-primary-light);
-  box-shadow: 0 0 0 1.5px var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
 }
 
 .item-card-top {
@@ -2280,6 +2279,60 @@ html:has(body.modal-open) {
   background: var(--color-officer-bg);
   border: 1.5px solid var(--color-officer-border);
   border-radius: var(--radius-md);
+}
+
+.report-handler-panel {
+  display: grid;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.report-handler-panel > .btn-primary {
+  justify-self: start;
+}
+
+.report-handler-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.report-handler-toolbar strong {
+  color: var(--color-officer);
+  font-size: 14px;
+}
+
+.report-handler-forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 20px;
+  min-width: 0;
+}
+
+.report-handler-forms > .report-create-form {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.report-handler-forms .form-field {
+  min-width: 0;
+}
+
+.report-handler-note {
+  flex: 1;
+}
+
+.report-handler-note textarea {
+  flex: 1;
+  min-height: 128px;
+}
+
+.report-handler-forms button,
+.report-handler-toolbar button {
+  white-space: normal;
 }
 
 .action-panel-text {

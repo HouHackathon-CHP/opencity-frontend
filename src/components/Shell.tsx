@@ -39,6 +39,7 @@ import {
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthProvider';
 import { displayName, rolesOf } from '../lib/auth';
+import { canManageUsers } from '../lib/permissions';
 import { canOpenFeature, managementOf, type Feature } from '../lib/permissions';
 import { Logo } from './Logo';
 import { request, type Notification } from '../lib/api';
@@ -61,6 +62,7 @@ type NavGroup = {
 
 const PAGE_META: Array<{ match: string; title: string; subtitle: string }> = [
   { match: '/apps', title: 'Ứng dụng nghiệp vụ', subtitle: 'Hồ sơ và quy trình được cấp quyền' },
+  { match: '/admin/users', title: 'Thành viên tổ chức', subtitle: 'Quản lý tài khoản và phân công vai trò' },
   { match: '/admin', title: 'Hệ thống Quản trị', subtitle: 'Cấu hình RBAC, tenant & giám sát DX-OS' },
   { match: '/reports/dashboard', title: 'SLA Dashboard', subtitle: 'Theo dõi tiến độ & hạn xử lý phản ánh' },
   { match: '/reports/map', title: 'Bản đồ Phản ánh', subtitle: 'Phân bố điểm nóng sự cố hiện trường' },
@@ -99,6 +101,7 @@ export function Shell() {
   const { user, loading, authError, clearAuthError, login, register, logout } = useAuth();
   const operator = managementOf(user).length > 0;
   const admin = rolesOf(user).includes('admin');
+  const tenantAdmin = canManageUsers(user);
   const canSee = (feature: Feature) => !loading && canOpenFeature(user, feature);
   const location = useLocation();
   const navigate = useNavigate();
@@ -217,6 +220,7 @@ export function Shell() {
         id: 'overview',
         title: 'Tổng quan',
         items: [
+          { to: '/admin/users', label: 'Thành viên tổ chức', icon: <Shield size={18} />, visible: tenantAdmin },
           { to: '/apps', label: 'Ứng dụng nghiệp vụ', icon: <LayoutGrid size={18} />, visible: true },
           {
             to: '/',
@@ -302,7 +306,7 @@ export function Shell() {
         ],
       },
     ],
-    [admin, operator, user, unread, loading],
+    [admin, tenantAdmin, operator, user, unread, loading],
   );
 
   const extraItems: NavEntry[] = useMemo(
@@ -631,7 +635,7 @@ export function Shell() {
                 <div className="user-profile-widget">
                   <div className={`user-role-pill ${operator ? 'role-officer' : 'role-citizen'}`}>
                     {operator ? <Shield size={13} /> : <UserCheck size={13} />}
-                    <span>{operator ? 'Cán bộ xử lý' : 'Công dân'}</span>
+                    <span>{tenantAdmin ? 'Quản trị tổ chức' : operator ? 'Cán bộ xử lý' : 'Công dân'}</span>
                   </div>
                   <div className="user-chip">
                     <div className="user-avatar" title={displayName(user)}>
