@@ -24,6 +24,7 @@ export function DataGovernancePage() {
   const [dimension, setDimension] = useState('resource_type');
   const [report, setReport] = useState<Report | null>(null);
   const [category, setCategory] = useState('');
+  const [relatedId, setRelatedId] = useState('');
   const [events, setEvents] = useState<Event[]>([]);
   const [event, setEvent] = useState<Event | null>(null);
   const [offset, setOffset] = useState(0);
@@ -36,7 +37,7 @@ export function DataGovernancePage() {
   }, [token]);
   useEffect(() => { if (token) void refresh().catch(e => setError(String(e))); }, [refresh, token]);
   useEffect(() => {
-    setReport(null); setCategory(''); setEvents([]); setEvent(null); setVerification(null); setOffset(0);
+    setReport(null); setCategory(''); setRelatedId(''); setEvents([]); setEvent(null); setVerification(null); setOffset(0);
     if (!selected) return;
     let active = true;
     request<Report>(`${base}/${selected}/report?group_by=${dimension}`, token)
@@ -50,8 +51,15 @@ export function DataGovernancePage() {
   }
   async function drill(value: string, start = 0) {
     const result = await request<Event[]>(`${base}/${selected}/events?group_by=${dimension}&value=${encodeURIComponent(value)}&limit=50&offset=${start}`, token);
-    setCategory(value); setOffset(start); setEvents(result); setEvent(null);
+    setCategory(value); setRelatedId(''); setOffset(start); setEvents(result); setEvent(null);
   }
+  async function followReference(id: string, start = 0) {
+    const result = await request<Event[]>(`${base}/${selected}/events?resource_id=${encodeURIComponent(id)}&limit=50&offset=${start}`, token);
+    setRelatedId(id); setCategory(`Tham chiếu ${id}`); setOffset(start); setEvents(result); setEvent(null);
+  }
+  const payload = event?.details.payload;
+  const aiReference = payload && typeof payload === 'object' && 'ai_request_id' in payload ? String(payload.ai_request_id || '') : '';
+  const recordReference = typeof event?.details.reference_id === 'string' ? event.details.reference_id : '';
   const current = snapshots.find(item => item.id === selected);
 
   return <div className="pkg-page">
@@ -100,11 +108,15 @@ export function DataGovernancePage() {
           <span className="data-hash">{row.resource_id}</span>
         </button>)}
         {category && <div className="pkg-actions">
-          <button className="btn-outline" disabled={busy || offset === 0} onClick={() => void run(() => drill(category, Math.max(0, offset - 50)))}>Trước</button>
+          <button className="btn-outline" disabled={busy || offset === 0} onClick={() => void run(() => relatedId ? followReference(relatedId, Math.max(0, offset - 50)) : drill(category, Math.max(0, offset - 50)))}>Trước</button>
           <span>{offset + (events.length ? 1 : 0)}–{offset + events.length}</span>
-          <button className="btn-outline" disabled={busy || events.length < 50} onClick={() => void run(() => drill(category, offset + 50))}>Tiếp</button>
+          <button className="btn-outline" disabled={busy || events.length < 50} onClick={() => void run(() => relatedId ? followReference(relatedId, offset + 50) : drill(category, offset + 50))}>Tiếp</button>
         </div>}
         {event && <details open><summary>Sự kiện nguồn #{event.seq} · {event.stream}</summary>
+          <div className="pkg-actions">
+            {aiReference && <button className="btn-outline" disabled={busy} onClick={() => void run(() => followReference(aiReference))}>Xem lần suy luận AI nguồn</button>}
+            {recordReference && <button className="btn-outline" disabled={busy} onClick={() => void run(() => followReference(recordReference))}>Xem bản ghi được tham chiếu</button>}
+          </div>
           <pre className="data-json">{JSON.stringify(event, null, 2)}</pre></details>}
       </section>
     </div>
