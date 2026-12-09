@@ -1615,44 +1615,49 @@ export function ReportsPage() {
                   )}
 
                   {isHandler && detail.state === 'assigned' && (
-                    <div className="officer-action-panel">
+                    <div className="officer-action-panel report-handler-panel">
                       {!detail.accepted_at ? (
                         <button type="button" className="btn-primary" disabled={busy}
                           onClick={() => void updateReport('/accept', 'Đơn vị đã nhận việc.')}>Nhận xử lý</button>
                       ) : (
                         <>
-                          <button type="button" className="btn-primary" disabled={busy || Boolean(detail.pending_unit)}
-                            onClick={() => void updateReport('/actions/resolve', 'Đã hoàn tất xử lý phản ánh.')}>Xác nhận hoàn tất</button>
-                          {!detail.pending_unit && (
-                            <form onSubmit={(event) => void submitProgress(event)} className="report-create-form">
-                              <div className="form-field">
-                                <label htmlFor="progress-note">Cập nhật tiến độ cho người dân</label>
-                                <textarea id="progress-note" required minLength={3} maxLength={500}
-                                  value={progressNote} onChange={(e) => setProgressNote(e.target.value)}
-                                  placeholder="Ví dụ: Đã kiểm tra hiện trường, đang đặt linh kiện thay thế" />
-                              </div>
-                              <button type="submit" className="btn-outline" disabled={busy}>Lưu tiến độ</button>
-                            </form>
-                          )}
-                          {detail.pending_unit ? (
-                            <p>Đang chờ điều phối viên xem xét đề nghị chuyển đến {unitNames[detail.pending_unit]}.</p>
-                          ) : (
-                            <form onSubmit={submitTransfer} className="report-create-form">
-                              <div className="form-field">
-                                <label htmlFor="transfer-unit">Đề nghị chuyển đến</label>
-                                <select id="transfer-unit" value={transferUnit} onChange={(e) => setTransferUnit(e.target.value)}>
-                                  {Object.entries(unitNames).filter(([id]) => id !== detail.assigned_unit).map(([id, name]) =>
-                                    <option key={id} value={id}>{name}</option>)}
-                                </select>
-                              </div>
-                              <div className="form-field">
-                                <label htmlFor="transfer-reason">Lý do đề nghị</label>
-                                <textarea id="transfer-reason" required minLength={5} maxLength={500}
-                                  value={transferReason} onChange={(e) => setTransferReason(e.target.value)} />
-                              </div>
-                              <button type="submit" className="btn-outline" disabled={busy}>Gửi đề nghị chuyển đơn vị</button>
-                            </form>
-                          )}
+                          <div className="report-handler-toolbar">
+                            <strong>Cập nhật xử lý</strong>
+                            <button type="button" className="btn-primary" disabled={busy || Boolean(detail.pending_unit)}
+                              onClick={() => void updateReport('/actions/resolve', 'Đã hoàn tất xử lý phản ánh.')}>Xác nhận hoàn tất</button>
+                          </div>
+                          <div className="report-handler-forms">
+                            {!detail.pending_unit && (
+                              <form onSubmit={(event) => void submitProgress(event)} className="report-create-form">
+                                <div className="form-field report-handler-note">
+                                  <label htmlFor="progress-note">Cập nhật tiến độ cho người dân</label>
+                                  <textarea id="progress-note" rows={4} required minLength={3} maxLength={500}
+                                    value={progressNote} onChange={(e) => setProgressNote(e.target.value)}
+                                    placeholder="Ví dụ: Đã kiểm tra hiện trường, đang đặt linh kiện thay thế" />
+                                </div>
+                                <button type="submit" className="btn-outline" disabled={busy}>Lưu tiến độ</button>
+                              </form>
+                            )}
+                            {detail.pending_unit ? (
+                              <p>Đang chờ điều phối viên xem xét đề nghị chuyển đến {unitNames[detail.pending_unit]}.</p>
+                            ) : (
+                              <form onSubmit={submitTransfer} className="report-create-form">
+                                <div className="form-field">
+                                  <label htmlFor="transfer-unit">Đề nghị chuyển đến</label>
+                                  <select id="transfer-unit" value={transferUnit} onChange={(e) => setTransferUnit(e.target.value)}>
+                                    {Object.entries(unitNames).filter(([id]) => id !== detail.assigned_unit).map(([id, name]) =>
+                                      <option key={id} value={id}>{name}</option>)}
+                                  </select>
+                                </div>
+                                <div className="form-field report-handler-note">
+                                  <label htmlFor="transfer-reason">Lý do đề nghị</label>
+                                  <textarea id="transfer-reason" rows={4} required minLength={5} maxLength={500}
+                                    value={transferReason} onChange={(e) => setTransferReason(e.target.value)} />
+                                </div>
+                                <button type="submit" className="btn-outline" disabled={busy}>Gửi đề nghị chuyển đơn vị</button>
+                              </form>
+                            )}
+                          </div>
                         </>
                       )}
                     </div>
